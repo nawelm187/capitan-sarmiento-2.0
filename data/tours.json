@@ -12,6 +12,11 @@
         "tip": "Buen lugar para empezar: sentate un rato y mirá el movimiento del pueblo."
       },
       {
+        "placeId": "extra-monumento-y-museo-a-la-bandera-bonaerense",
+        "note": "Monumento",
+        "tip": "Sacá una foto y leé la placa: cuenta parte de la historia."
+      },
+      {
         "placeId": "extra-las-magnolias",
         "note": "Atractivo",
         "tip": ""
@@ -32,17 +37,12 @@
         "tip": "Fijate los horarios antes de ir; suele abrir pocas horas."
       },
       {
-        "placeId": "extra-centro-cultural-la-estacion",
-        "note": "Cultura · Antigua estación",
-        "tip": "Mirá la cartelera: suele haber talleres y muestras."
-      },
-      {
         "placeId": "extra-las-casitas-de-blanca-nieves",
         "note": "Atractivo",
         "tip": ""
       },
       {
-        "placeId": "osm-n14030290444",
+        "placeId": "extra-museo-de-la-recreacion-historica",
         "note": "Museo · Francia 137",
         "tip": "Fijate los horarios antes de ir; suele abrir pocas horas."
       }
@@ -61,11 +61,6 @@
         "tip": "Fijate los horarios antes de ir; suele abrir pocas horas."
       },
       {
-        "placeId": "extra-centro-cultural-la-estacion",
-        "note": "Cultura · Antigua estación",
-        "tip": "Mirá la cartelera: suele haber talleres y muestras."
-      },
-      {
         "placeId": "osm-n3457369632",
         "note": "Iglesia · Zona San Carlos",
         "tip": "Si está abierta, pasá a verla por dentro. Respetá los horarios de misa."
@@ -76,14 +71,9 @@
         "tip": ""
       },
       {
-        "placeId": "osm-n14030290444",
+        "placeId": "extra-museo-de-la-recreacion-historica",
         "note": "Museo · Francia 137",
         "tip": "Fijate los horarios antes de ir; suele abrir pocas horas."
-      },
-      {
-        "placeId": "osm-w238116755",
-        "note": "Plaza · Barrio San Carlos",
-        "tip": "Buen lugar para empezar: sentate un rato y mirá el movimiento del pueblo."
       },
       {
         "placeId": "extra-monumento-y-museo-a-la-bandera-bonaerense",
@@ -91,9 +81,19 @@
         "tip": "Sacá una foto y leé la placa: cuenta parte de la historia."
       },
       {
+        "placeId": "osm-w238116755",
+        "note": "Plaza · Barrio San Carlos",
+        "tip": "Buen lugar para empezar: sentate un rato y mirá el movimiento del pueblo."
+      },
+      {
         "placeId": "osm-n8909947001",
         "note": "Municipalidad · Centenario 499",
         "tip": ""
+      },
+      {
+        "placeId": "extra-casa-de-la-cultura-ex-cine-espanol",
+        "note": "Cultura",
+        "tip": "Mirá la cartelera: suele haber talleres y muestras."
       }
     ]
   },
@@ -130,13 +130,13 @@
         "tip": "Cerrá el paseo con un helado."
       },
       {
-        "placeId": "extra-la-estacion-cerveceria",
-        "note": "Bar",
+        "placeId": "extra-bruna-cerveceria",
+        "note": "Bar · Cruce Mitre / Juan Manuel de Rosas",
         "tip": ""
       },
       {
-        "placeId": "extra-bruna-cerveceria",
-        "note": "Bar · Cruce Mitre / Juan Manuel de Rosas",
+        "placeId": "extra-la-estacion-fast-food-bar",
+        "note": "Comida al paso · Zona de la estación",
         "tip": ""
       },
       {
@@ -159,11 +159,6 @@
         "tip": "Cerrá el paseo con un helado."
       },
       {
-        "placeId": "extra-la-estacion-cerveceria",
-        "note": "Bar",
-        "tip": ""
-      },
-      {
         "placeId": "extra-bruna-cerveceria",
         "note": "Bar · Cruce Mitre / Juan Manuel de Rosas",
         "tip": ""
@@ -182,6 +177,11 @@
         "placeId": "extra-fausto-bar",
         "note": "Bar · Av. Presidente Perón 447",
         "tip": ""
+      },
+      {
+        "placeId": "extra-la-ultima-cafe-bar",
+        "note": "Café · Daimo Bojanich 8",
+        "tip": "Buen lugar para un descanso."
       }
     ]
   },
@@ -238,7 +238,7 @@
     "id": "auto-vuelta",
     "title": "Vuelta al pueblo",
     "mode": "car",
-    "durationMin": 45,
+    "durationMin": 50,
     "intro": "Un recorrido en auto que da toda la vuelta: de los lugares del centro a los de las afueras.",
     "stops": [
       {
@@ -252,19 +252,14 @@
         "tip": "Buen lugar para empezar: sentate un rato y mirá el movimiento del pueblo."
       },
       {
-        "placeId": "extra-centro-cultural-la-estacion",
-        "note": "Cultura · Antigua estación",
-        "tip": "Mirá la cartelera: suele haber talleres y muestras."
+        "placeId": "extra-museo-y-archivo-historico-municipal",
+        "note": "Museo",
+        "tip": "Fijate los horarios antes de ir; suele abrir pocas horas."
       },
       {
-        "placeId": "extra-las-casitas-de-blanca-nieves",
-        "note": "Atractivo",
+        "placeId": "extra-club-atletico-independiente",
+        "note": "Club · Av. Mitre 560",
         "tip": ""
-      },
-      {
-        "placeId": "extra-casa-de-la-cultura-ex-cine-espanol",
-        "note": "Cultura",
-        "tip": "Mirá la cartelera: suele haber talleres y muestras."
       },
       {
         "placeId": "extra-club-atletico-sarmiento",
@@ -272,19 +267,24 @@
         "tip": ""
       },
       {
-        "placeId": "osm-n3457368093",
-        "note": "Club · Instalación deportiva urbana",
+        "placeId": "extra-prado-espanol",
+        "note": "Cultura",
+        "tip": "Mirá la cartelera: suele haber talleres y muestras."
+      },
+      {
+        "placeId": "osm-n3457367623",
+        "note": "Club",
         "tip": ""
       },
       {
-        "placeId": "osm-n14030290444",
-        "note": "Museo · Francia 137",
-        "tip": "Fijate los horarios antes de ir; suele abrir pocas horas."
+        "placeId": "extra-club-social-y-deportivo-san-carlos",
+        "note": "Club · Daimo Bojanich 402",
+        "tip": ""
       },
       {
-        "placeId": "osm-w238116755",
-        "note": "Plaza · Barrio San Carlos",
-        "tip": "Buen lugar para empezar: sentate un rato y mirá el movimiento del pueblo."
+        "placeId": "extra-monumento-y-museo-a-la-bandera-bonaerense",
+        "note": "Monumento",
+        "tip": "Sacá una foto y leé la placa: cuenta parte de la historia."
       }
     ]
   },
@@ -292,16 +292,11 @@
     "id": "auto-rio",
     "title": "Río, puentes y pesca",
     "mode": "car",
-    "durationMin": 60,
+    "durationMin": 70,
     "intro": "Los puentes, los lugares de pesca y los rincones al aire libre: salí con mate y cámara.",
     "stops": [
       {
         "placeId": "extra-puente-mitre",
-        "note": "Puente",
-        "tip": "Cruzalo despacio y mirá el río desde arriba."
-      },
-      {
-        "placeId": "extra-puente-avenida-de-circunvalacion",
         "note": "Puente",
         "tip": "Cruzalo despacio y mirá el río desde arriba."
       },
@@ -334,6 +329,11 @@
         "placeId": "osm-w393010068",
         "note": "Camping · Predio recreativo sobre RN 8",
         "tip": ""
+      },
+      {
+        "placeId": "extra-puente-fc-mitre",
+        "note": "Puente",
+        "tip": "Cruzalo despacio y mirá el río desde arriba."
       }
     ]
   },
@@ -350,28 +350,8 @@
         "tip": ""
       },
       {
-        "placeId": "osm-n5973696883",
-        "note": "Farmacia · Av. San Martín 104",
-        "tip": ""
-      },
-      {
-        "placeId": "osm-n5757465694",
-        "note": "Correo · Avenida Bartolomé Mitre 272",
-        "tip": ""
-      },
-      {
-        "placeId": "osm-n8909947001",
-        "note": "Municipalidad · Centenario 499",
-        "tip": ""
-      },
-      {
-        "placeId": "osm-n2520503489",
-        "note": "Policía · Vicente López y Planes 586",
-        "tip": ""
-      },
-      {
-        "placeId": "osm-n4213267896",
-        "note": "Bomberos · Mármol 536",
+        "placeId": "extra-farmacia-folguera",
+        "note": "Farmacia · Cruce San Martin / Aristóbulo del Valle",
         "tip": ""
       },
       {
@@ -380,13 +360,33 @@
         "tip": ""
       },
       {
-        "placeId": "osm-w393286873",
-        "note": "Terminal de ómnibus · Ruta 8 km 144,5",
+        "placeId": "osm-n4213267896",
+        "note": "Bomberos · Mármol 536",
+        "tip": ""
+      },
+      {
+        "placeId": "osm-n2520503489",
+        "note": "Policía · Vicente López y Planes 586",
+        "tip": ""
+      },
+      {
+        "placeId": "osm-n8909947001",
+        "note": "Municipalidad · Centenario 499",
+        "tip": ""
+      },
+      {
+        "placeId": "osm-n5757465694",
+        "note": "Correo · Avenida Bartolomé Mitre 272",
         "tip": ""
       },
       {
         "placeId": "extra-estacion-de-servicio-shell-meira-hnos",
         "note": "Estación de servicio · Av. Leandro N. Alem s/n",
+        "tip": ""
+      },
+      {
+        "placeId": "osm-w393286873",
+        "note": "Terminal de ómnibus · Ruta 8 km 144,5",
         "tip": ""
       },
       {

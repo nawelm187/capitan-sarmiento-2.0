@@ -1,0 +1,2 @@
+# Micros y colectivos. Una línea por servicio:
+#   Empresa | sale o llega | Ruta | Hora (HH:MM) | Días | Tipo (opcional) | Nota (opcional)
