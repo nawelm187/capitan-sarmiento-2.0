@@ -1,0 +1,67 @@
+[
+ {
+  "id": "extra-bodegon-sarmiento",
+  "name": "Bodegón Sarmiento",
+  "type": "restaurante",
+  "address": "",
+  "status": "",
+  "verify": false
+ },
+ {
+  "id": "extra-la-estacion-cerveceria",
+  "name": "La Estación (cervecería)",
+  "type": "bar",
+  "address": "",
+  "status": "",
+  "verify": false
+ },
+ {
+  "id": "extra-la-mancha-verde-hotel",
+  "name": "La Mancha Verde Hotel",
+  "type": "hotel",
+  "address": "",
+  "status": "",
+  "verify": false
+ },
+ {
+  "id": "extra-estancia-la-posta",
+  "name": "Estancia La Posta",
+  "type": "estancia",
+  "address": "Zona rural próxima a La Luisa",
+  "status": "FUERA_DEL_MAPA",
+  "verify": false,
+  "outside": true
+ },
+ {
+  "id": "extra-centro-provincial-de-atencion-capitan-sarmiento",
+  "name": "Centro Provincial de Atención — Capitán Sarmiento",
+  "type": "clinica",
+  "address": "La Pampa 436, entre Cardenal Samoré y Circunvalación",
+  "status": "",
+  "verify": false
+ },
+ {
+  "id": "extra-flga-daniela-wuthrich",
+  "name": "Flga. Daniela Wüthrich",
+  "type": "clinica",
+  "address": "España 831",
+  "status": "",
+  "verify": false
+ },
+ {
+  "id": "extra-farmacia-lagorio",
+  "name": "Farmacia Lagorio",
+  "type": "farmacia",
+  "address": "Av. Roque Sáenz Peña 598",
+  "status": "",
+  "verify": false
+ },
+ {
+  "id": "extra-cooperativa-agricola-ganadera-sarmiento-ltda",
+  "name": "Cooperativa Agrícola Ganadera Sarmiento Ltda.",
+  "type": "cooperativa",
+  "address": "Bv. Mitre 500",
+  "status": "verificar si comparte predio con Mu-coop",
+  "verify": true
+ }
+]

@@ -1,0 +1,92 @@
+# Lugares que marcaste como "no existe / no va" (se ignoran). Borrá una línea para recuperarlos.
+
+SAME — Capitán Sarmiento
+Servicio de Ambulancia para Traslado de Pacientes
+Solar del Sauce
+Aeródromo Capitán Sarmiento
+Aeródromo Quebracho Herrado
+C.E.A.T. Nº 1 María Azucena Lobo O'Connor
+Centro de Educación Física Nº 120 Adalberto César Minervini
+Centro de Formación Profesional Nº 401
+Escuela Nº 8
+Despensa Camila
+Viñales Joyeros
+Horue Jorge A.
+Bava Juan C.
+Victorio Alma e Hijos
+Mueblerías El Águila
+Autogas Pujol
+Bodegón Sarmiento
+Split Pizza-Bar
+Rufo Cocina y Tragos
+Katmandu Bar
+Pizzería Pizzamanía
+Pizzería La Vieja
+Las Margaritas Resto
+Nutrí San — Catering para Eventos
+Bar La Luisa Restaurante y Parrilla
+Ruta 8 Brewery Campground Bar
+Morana Café Bar
+Gamester
+Papucho
+Los Scabini
+Dinastía Bar
+Cervecería Duggan
+Mayor Jorge M.
+Farmacia del Rosario
+Nores Lucrecia J. R. de
+Avícola Capitán Sarmiento
+Quebracho Herrado S.A.
+Haras El Paraíso — Casco
+Haras Quebracho Herrado
+Estética y Masajes
+Livecom SRL
+Transporte de Carga Sarradell e Hijos
+Guarneri Héctor Julio Negocios Inmobiliarios
+Recreo Salón de Fiesta Infantil
+SAME — Capitán Sarmiento
+Servicio de Ambulancia para Traslado de Pacientes
+Solar del Sauce
+Haras El Paraíso — Casco
+Quebracho Herrado S.A.
+Haras Quebracho Herrado
+Farmacia del Rosario
+Mayor Jorge M.
+Cervecería Duggan
+Dinastía Bar
+Los Scabini
+Papucho
+Gamester
+Morana Café Bar
+Ruta 8 Brewery Campground Bar
+Bar La Luisa Restaurante y Parrilla
+Nutrí San — Catering para Eventos
+Pizzería Pizzamanía
+Pizzería La Vieja
+Las Margaritas Resto
+Katmandu Bar
+Rufo Cocina y Tragos
+Split Pizza-Bar
+Bodegón Sarmiento
+Mueblerías El Águila
+Autogas Pujol
+Bava Juan C.
+Victorio Alma e Hijos
+Horue Jorge A.
+Viñales Joyeros
+Despensa Camila
+Escuela Nº 8
+Centro de Formación Profesional Nº 401
+Centro de Educación Física Nº 120 Adalberto César Minervini
+C.E.A.T. Nº 1 María Azucena Lobo O'Connor
+Aeródromo Quebracho Herrado
+Aeródromo Capitán Sarmiento
+Nores Lucrecia J. R. de
+Avícola Capitán Sarmiento
+Estética y Masajes
+Livecom SRL
+Transporte de Carga Sarradell e Hijos
+Guarneri Héctor Julio Negocios Inmobiliarios
+Recreo Salón de Fiesta Infantil
+Bodegón Sarmiento
+Bodegón Sarmiento
