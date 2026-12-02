@@ -25,6 +25,7 @@ import { temporadaActual } from './temporada.js';
 import { armarFinde } from './finde.js';
 import { resumen as resumenOpiniones, estrellas, mensajeOpinion } from './opiniones.js';
 import { sugerir } from './buscador.js';
+import { proximas, textoEn } from './transporte.js';
 import { iniciarIntro } from './intro.js';
 import { fetchClima, resumenClima, textoVozClima, uvTexto } from './clima.js';
 import { lugaresSegunClima, planDelDia } from './finde.js';
@@ -49,12 +50,12 @@ const TABS = [
 
 const MODE_LABEL = { walk: 'A pie', car: 'En auto' };
 
-export function initUI({ meta, places, pending = [], turnos = [], agenda = { novedades: [], eventos: [] }, perdidos = [], opiniones = [], historia = [], oficios = [], populares = [], rural = { caminos: [], semanal: [] }, streets = null, tours, guides, nav, labels, controls, hasGL, hasBarrios = false, hasCalles = false }) {
+export function initUI({ meta, places, pending = [], turnos = [], agenda = { novedades: [], eventos: [] }, perdidos = [], opiniones = [], historia = [], oficios = [], populares = [], transporte = [], rural = { caminos: [], semanal: [] }, streets = null, tours, guides, nav, labels, controls, hasGL, hasBarrios = false, hasCalles = false }) {
   cargarLang();
   setIdiomaVoz(getLang());
   const root = document.getElementById('ui');
   const byId = new Map(places.map((p) => [p.id, p]));
-  const state = { tab: 'lugares', layers: loadLayers(), layersOpen: false, q: '', hit: null, near: null, audio: false, soloAbiertos: false, placeId: null, tourId: null, step: 0 };
+  const state = { tab: 'lugares', layers: loadLayers(), layersOpen: true, q: '', hit: null, near: null, audio: false, soloAbiertos: false, placeId: null, tourId: null, step: 0 };
   labels.setLayers(state.layers);
   const hoyISO = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });
   const eventosVigentes = (agenda.eventos || []).filter((e) => e.to >= hoyISO);
@@ -74,7 +75,6 @@ export function initUI({ meta, places, pending = [], turnos = [], agenda = { nov
           <button class="panel__close" id="btn-close" type="button" aria-label="Cerrar la guía y ver el mapa" title="Cerrar y ver el mapa"><span aria-hidden="true">✕</span> Ver mapa</button>
         </div>
         <h1 class="panel__title">${esc(meta.title?.[0] || meta.town)} <em>${esc(meta.title?.[1] || '')}</em></h1>
-        <p class="panel__tag">${esc(meta.tagline)}</p>
         <p class="panel__clima" id="clima-chip" hidden></p>
         ${(() => { const tp = temporadaActual(new Date(), meta.temporadas); return tp ? `<p class="panel__temp temp--${esc(tp.id)}"><span aria-hidden="true">${esc(tp.emoji)}</span> ${esc(tp.texto)}</p>` : ''; })()}
       </header>
@@ -86,6 +86,7 @@ export function initUI({ meta, places, pending = [], turnos = [], agenda = { nov
       <div class="notice"><span><strong>Son sugerencias</strong> · idea personal, sin fines de lucro · <button type="button" data-open="legal">Aviso importante</button> · <button type="button" data-open="acc">Accesibilidad</button> · <button type="button" data-open="install">Instalar la guía</button> · <button type="button" data-open="qr">Código QR</button></span></div>
     </aside>
     <div class="fab-stack">
+      <button class="fab fab--text fab--sos" id="btn-sos" type="button" aria-haspopup="dialog">🆘 Emergencia</button>
       <button class="fab fab--text fab--weather" id="btn-weather" type="button" aria-label="Clima y hora del día" hidden></button>
       <button class="fab fab--text" id="btn-list" type="button" aria-controls="panel" aria-expanded="true">Mapa</button>
 ${hasCalles ? '<button class="fab fab--text" id="btn-calles" type="button" aria-pressed="true" title="Mostrar u ocultar los nombres de calles y arroyos">Calles</button>' : ''}
@@ -337,8 +338,8 @@ ${hasBarrios ? '<button class="fab fab--text" id="btn-barrios" type="button" ari
     if (!state.q.trim()) {
       const list = places.filter((p) => isVisible(p, state.layers) && abiertoOk(p));
       const favs = leerFavoritos().map((id) => byId.get(id)).filter(Boolean);
-      const favHtml = favs.length ? `<h3 class="agenda__h">❤️ Mis lugares</h3><ul class="list">${favs.map(placeItem).join('')}</ul><h3 class="agenda__h">Todos los lugares</h3>` : '';
-      return `${renderTurno()}${favHtml}${renderLayers(list.length)}
+      const favHtml = favs.length ? `<h3 class="agenda__h">❤️ Mis lugares</h3>${hasGL && favs.length >= 2 ? `<p class="near-row"><button class="btn btn--primary" type="button" data-action="guiar-favs">🧭 Guiarme por mis ${favs.length} lugares</button></p>` : ''}<ul class="list">${favs.map(placeItem).join('')}</ul><h3 class="agenda__h">Todos los lugares</h3>` : '';
+      return `${renderLayers(list.length)}${renderStrip()}${favHtml}
         ${list.length ? `<ul class="list">${list.map(placeItem).join('')}</ul>` : '<p class="empty">No hay lugares en las capas activas. Abrí «Capas» y prendé alguna.</p>'}`;
     }
     const found = searchPlaces(state.q).filter(abiertoOk);
@@ -357,7 +358,7 @@ ${hasBarrios ? '<button class="fab fab--text" id="btn-barrios" type="button" ari
   // ---------- Farmacia de turno (data/turnos.json, se arma con `npm run turnos`) ----------
   const todayAR = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });
   const dmy = (iso) => iso.split('-').reverse().slice(0, 2).join('/');
-  function renderTurno() {
+  function renderTurno(compacto = false) {
     const hoy = todayAR();
     const hits = turnos.filter((t) => t.from <= hoy && hoy <= t.to && (byId.has(t.placeId) || t.name));
     if (!hits.length) return '';
@@ -366,6 +367,7 @@ ${hasBarrios ? '<button class="fab fab--text" id="btn-barrios" type="button" ari
         const p = byId.get(t.placeId) || { name: t.name, address: t.address || '' };
         const tel = p.phone ? `<a class="btn" href="tel:${esc(String(p.phone).replace(/[^+\d]/g, ''))}">📞 Llamar</a>` : '';
         const ver = byId.has(t.placeId) ? `<button class="btn btn--primary" type="button" data-place="${esc(p.id)}">Ver en el mapa</button>` : `<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name} ${p.address || ''} ${meta.town}`)}" target="_blank" rel="noopener noreferrer">Ver en Google Maps</a>`;
+        if (compacto) return `<div class="strip__row"><span class="strip__ico" aria-hidden="true">💊</span><div class="strip__txt"><b>Farmacia de turno</b><span>${esc(p.name)} · hasta el ${dmy(t.to)}</span></div><div class="strip__act">${byId.has(t.placeId) ? `<button class="btn btn--sm" type="button" data-place="${esc(p.id)}">Ver</button>` : ''}${p.phone ? `<a class="btn btn--sm" href="tel:${esc(String(p.phone).replace(/[^+\d]/g, ''))}">Llamar</a>` : ''}</div></div>`;
         return `<section class="turno" aria-label="Farmacia de turno">
           <p class="turno__over">💊 Farmacia de turno hoy</p>
           <p class="turno__name">${esc(p.name)}</p>
@@ -452,9 +454,11 @@ ${hasBarrios ? '<button class="fab fab--text" id="btn-barrios" type="button" ari
         <p class="eta"><button class="btn" type="button" data-action="fav" data-id="${esc(p.id)}" aria-pressed="${esFavorito(p.id)}">${esFavorito(p.id) ? '❤️ En mis lugares' : '🤍 Guardar en mis lugares'}</button> <button class="btn" type="button" data-action="opinar" data-id="${esc(p.id)}">⭐ Dejar una opinión</button></p>
         ${panoOk(p.pano) ? `<p class="eta"><button class="btn" type="button" data-action="pano" data-id="${esc(p.id)}">🌐 Ver en 360°</button></p>` : ''}
         <div class="actions">
-          <a class="btn btn--primary" href="${esc(dir)}" target="_blank" rel="noopener noreferrer">Cómo llegar</a>
+          ${hasGL ? `<button class="btn btn--primary" type="button" data-action="guiar" data-id="${esc(p.id)}" data-modo="walk">🧭 Guiarme en el mapa</button>` : ''}
+          <a class="btn${hasGL ? '' : ' btn--primary'}" href="${esc(dir)}" target="_blank" rel="noopener noreferrer">${hasGL ? 'Cómo llegar (Google Maps)' : 'Cómo llegar'}</a>
           <a class="btn" href="${esc(reviews)}" target="_blank" rel="noopener noreferrer">★ Ver reseñas en Google</a>
           <button class="btn" type="button" data-action="share" data-id="${esc(p.id)}">🔗 Compartir</button>
+          <a class="btn" href="https://wa.me/?text=${encodeURIComponent(`${p.name}${p.address ? ' · ' + p.address : ''}\n${location.origin}${location.pathname}?lugar=${p.id}`)}" target="_blank" rel="noopener noreferrer">💬 Mandar por WhatsApp</a>
           <button class="btn" type="button" data-action="qr" data-id="${esc(p.id)}">▦ Código QR</button>
           ${p.phone ? `<a class="btn" href="tel:${esc(String(p.phone).replace(/[^+\d]/g, ''))}">📞 Llamar</a>` : ''}
           ${p.whatsapp ? `<a class="btn" href="https://wa.me/${esc(String(p.whatsapp).replace(/\D/g, ''))}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>` : ''}
@@ -535,6 +539,31 @@ ${hasBarrios ? '<button class="fab fab--text" id="btn-barrios" type="button" ari
     const dias = Math.round((new Date(e.from + 'T12:00:00') - new Date(hoyISO + 'T12:00:00')) / 86400000);
     return dias === 1 ? 'Mañana' : `En ${dias} días`;
   }
+  // Próximo micro (resumen de una línea, a la vista en «Lugares» y en «Hoy»)
+  function renderMicroStrip() {
+    if (!transporte.length) return '';
+    const sale = proximas(transporte, 'sale', new Date(), 1)[0];
+    const x = sale || proximas(transporte, 'llega', new Date(), 1)[0];
+    if (!x) return '';
+    const dest = (x.ruta || '').split('→').map((t) => t.trim());
+    const lugar = x.sentido === 'sale' ? (dest[1] || x.ruta) : (dest[0] || x.ruta);
+    return `<div class="strip__row"><span class="strip__ico" aria-hidden="true">🚌</span><div class="strip__txt"><b>${x.sentido === 'sale' ? 'Próximo micro a' : 'Próximo micro desde'} ${esc(lugar)}</b><span>${esc(x.hora)} · ${esc(x.empresa)} · ${esc(x.cuando)}, ${esc(textoEn(x.en))}${/verific/i.test(x.nota || '') ? ' · horario orientativo' : ''}</span></div><div class="strip__act"><button class="btn btn--sm" type="button" data-open="micros">Horarios</button></div></div>`;
+  }
+  const renderStrip = () => { const t = renderTurno(true), m = renderMicroStrip(); return t || m ? `<section class="strip" aria-label="Hoy en el pueblo">${t}${m}</section>` : ''; };
+  function openMicros() {
+    const fila = (x) => `<li><b>${esc(x.hora)}</b> · ${esc(x.empresa)}${x.tipo ? ` (${esc(x.tipo)})` : ''}<small>${esc(x.ruta || '')} · ${esc(x.cuando)}, ${esc(textoEn(x.en))}${/verific/i.test(x.nota || '') ? ' · ⚠️ horario orientativo' : ''}</small></li>`;
+    const sec = (sentido, tit) => { const l = proximas(transporte, sentido, new Date(), 6); return `<h3>${tit}</h3>${l.length ? `<ul class="util">${l.map(fila).join('')}</ul>` : '<p class="empty">Todavía no hay horarios cargados.</p>'}`; };
+    const grupos = new Map();
+    for (const x of transporte) { const k = `${x.sentido}|${x.ruta}|${x.empresa}`; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x); }
+    const todos = [...grupos.entries()].sort(([a], [b]) => a.localeCompare(b, 'es')).map(([k, l]) => {
+      const [sentido, ruta, empresa] = k.split('|'); const horas = l.sort((a, b) => a.hora.localeCompare(b.hora)).map((x) => esc(x.hora) + (x.dias && !/^todos$/i.test(x.dias) ? ` <small>(${esc(x.dias)})</small>` : '')).join(' · ');
+      return `<li><b>${esc(ruta)}</b><small>${esc(empresa)} · ${sentido === 'sale' ? 'sale' : 'llega'}</small><span class="horas">${horas}</span></li>`;
+    }).join('');
+    openModal('🚌 Micros', transporte.length
+      ? `${sec('sale', 'Salen de Capitán Sarmiento')}${sec('llega', 'Llegan a Capitán Sarmiento')}<h3>Todos los horarios</h3><ul class="util">${todos}</ul><p class="empty">En Capitán Sarmiento no hay terminal: el micro para en la parada. Los horarios pueden cambiar (feriados, demoras): confirmá con la empresa antes de viajar.${transporte.some((x) => x.nota) ? ' ' + esc([...new Set(transporte.map((x) => x.nota).filter(Boolean))][0]) : ''}</p>`
+      : '<p class="empty">Todavía no hay horarios de micros cargados.</p>');
+  }
+
   function renderHoy() {
     const ev = eventosVigentes.map((e, i) => `<li class="agenda__item"><span class="agenda__when">${esc(cuando(e))}</span> <span class="agenda__cuenta agenda__cuenta--${cuentaRegresiva(e).estado}">⏳ ${esc(cuentaRegresiva(e).texto)}</span>
         <b>${esc(e.title)}</b>
@@ -546,9 +575,9 @@ ${hasBarrios ? '<button class="fab fab--text" id="btn-barrios" type="button" ari
     const abHtml = abiertos.length
       ? `<h3 class="agenda__h">🟢 Abierto ahora</h3><ul class="list">${abiertos.map(placeItem).join('')}</ul>`
       : '<h3 class="agenda__h">🟢 Abierto ahora</h3><p class="empty">Todavía no hay horarios cargados, o no hay nada abierto en este momento.</p>';
-    return `${renderTurno()}
+    return `${renderTurno()}${(() => { const m = renderMicroStrip(); return m ? `<section class="strip" aria-label="Micros">${m}</section>` : ''; })()}
       ${renderClima()}
-      <p class="near-row quick"><button class="btn" type="button" data-open="utiles">☎ Teléfonos útiles</button> <button class="btn" type="button" data-open="finde">🧳 Fin de semana en ${esc(meta.town)}</button> <button class="btn" type="button" data-open="llegando">📍 Estoy llegando</button> <button class="btn" type="button" data-open="historia">📜 Línea del tiempo</button>${oficios.length ? ' <button class="btn" type="button" data-open="oficios">🛠️ Oficios y servicios</button>' : ''}${(rural.caminos || []).length ? ' <button class="btn" type="button" data-open="caminos">🛣️ Caminos rurales</button>' : ''}${(rural.semanal || []).length ? ' <button class="btn" type="button" data-open="semana">📅 Actividades de la semana</button>' : ''} <button class="btn" type="button" data-open="pesca">🎣 Pesca del día</button>${places.some((x) => x.icon === 'estacionamiento' || x.icon === 'bano') ? ' <button class="btn" type="button" data-open="servicios">🅿️ Estacionamiento y baños</button>' : ''}</p>
+      <p class="near-row quick"><button class="btn" type="button" data-open="utiles">☎ Teléfonos útiles</button> <button class="btn" type="button" data-open="micros">🚌 Micros</button> <button class="btn" type="button" data-open="finde">🧳 Fin de semana en ${esc(meta.town)}</button> <button class="btn" type="button" data-open="llegando">📍 Estoy llegando</button> <button class="btn" type="button" data-open="historia">📜 Línea del tiempo</button>${oficios.length ? ' <button class="btn" type="button" data-open="oficios">🛠️ Oficios y servicios</button>' : ''}${(rural.caminos || []).length ? ' <button class="btn" type="button" data-open="caminos">🛣️ Caminos rurales</button>' : ''}${(rural.semanal || []).length ? ' <button class="btn" type="button" data-open="semana">📅 Actividades de la semana</button>' : ''} <button class="btn" type="button" data-open="pesca">🎣 Pesca del día</button>${places.some((x) => x.icon === 'estacionamiento' || x.icon === 'bano') ? ' <button class="btn" type="button" data-open="servicios">🅿️ Estacionamiento y baños</button>' : ''}</p>
       ${(() => { const h = actividadesDelDia(rural.semanal || []); return h.length ? `<h3 class="agenda__h">📅 Hoy hay…</h3><ul class="agenda">${h.map((a) => `<li class="agenda__item"><span class="agenda__when">${esc(a.hora || '')}${a.hora && /^\d{1,2}$/.test(a.hora) ? ' h' : ''}</span> <b>${esc(a.titulo)}</b>${a.lugar ? `<small>${esc(a.lugar)}</small>` : ''}${a.nota ? `<p>${esc(a.nota)}</p>` : ''}</li>`).join('')}</ul>` : ''; })()}
       ${abHtml}
       ${(() => { const top = populares.map((x) => byId.get(x.id)).filter(Boolean).slice(0, 5); return top.length >= 3 ? `<h3 class="agenda__h">🔥 Lo más visto</h3><ul class="list">${top.map(placeItem).join('')}</ul>` : ''; })()}
@@ -747,6 +776,8 @@ ${hasBarrios ? '<button class="fab fab--text" id="btn-barrios" type="button" ari
     btnList.textContent = visible ? 'Mapa' : 'Lista';
   }
 
+  on('guiar:start', () => showPanel(false));
+
   root.querySelector('.tabs').addEventListener('click', (e) => {
     const b = e.target.closest('[data-tab]');
     if (b) setTab(b.dataset.tab);
@@ -857,6 +888,10 @@ ${hasBarrios ? '<button class="fab fab--text" id="btn-barrios" type="button" ari
         openModal(pl.name + ' en 360°', '<div id="pano-box" class="pano"><p class="empty">Cargando…</p></div><p class="empty">Arrastrá con el dedo para mirar alrededor.</p>');
         verPanorama(modalRoot.querySelector('#pano-box'), pl.pano, pl.name).then((ok) => { if (!ok) { const b = modalRoot.querySelector('#pano-box'); if (b) b.innerHTML = '<p class="empty">No pude cargar la foto 360°. Revisá tu conexión e intentá de nuevo.</p>'; } });
       }
+    } else if (action === 'guiar-favs') {
+      emit('guiar:varios', { ids: leerFavoritos().slice(0, 12), modo: 'walk' });
+    } else if (action === 'guiar') {
+      const el = t.closest('[data-action]'); closeModal(); emit('guiar:ir', { id: el.dataset.id, modo: el.dataset.modo || 'walk' });
     } else if (action === 'eta') {
       calcularEta(t.closest('[data-action]').dataset.id);
     } else if (action === 'tour-exit') {
@@ -1395,6 +1430,30 @@ ${hasBarrios ? '<button class="fab fab--text" id="btn-barrios" type="button" ari
     }).join('');
     openModal('Teléfonos útiles', `<h3>🚨 Emergencias</h3><ul class="util">${(meta.emergency || []).map((e) => `<li><b>${esc(e.label)}</b><a class="btn btn--primary" href="tel:${esc(e.number)}">📞 ${esc(e.number)}</a></li>`).join('')}</ul>${bloques}<p class="empty">Los teléfonos que faltan se cargan en fuentes/datos-lugares.txt.</p>`);
   }
+  // ---------- Emergencia: botones grandes para llamar con un toque ----------
+  function openSos() {
+    const tel = (n) => String(n || '').replace(/[^+\d]/g, '');
+    const local = (icon) => places.find((p) => p.icon === icon && tel(p.phone).length >= 6);
+    const hosp = places.find((p) => p.icon === 'hospital' && tel(p.phone).length >= 6) || places.find((p) => p.icon === 'hospital');
+    const pol = local('policia');
+    const big = (cls, ico, nombre, num, sub) => `<a class="sos-btn sos-btn--${cls}" href="tel:${esc(tel(num))}"><span class="sos-btn__ico" aria-hidden="true">${ico}</span><span class="sos-btn__txt"><b>${nombre}</b><small>${sub}</small></span><span class="sos-btn__num">📞 ${esc(num)}</span></a>`;
+    openModal('🆘 Emergencia', `<p class="sos-aviso">Tocá el botón para llamar. Desde cualquier celular, aunque no tengas crédito.</p>
+      <div class="sos-grid">
+        ${big('pol', '🚓', 'Policía', '911', 'Emergencias')}
+        ${big('bom', '🚒', 'Bomberos', '100', 'Incendios y rescates')}
+        ${big('amb', '🚑', 'Ambulancia', '107', 'Emergencias médicas (SAME)')}
+        ${hosp && tel(hosp.phone).length >= 6 ? big('hos', '🏥', 'Hospital', hosp.phone, esc(hosp.name)) : ''}
+      </div>
+      ${hosp && !(tel(hosp.phone).length >= 6) ? `<p class="sos-aviso"><b>${esc(hosp.name)}</b>${hosp.address ? ` · ${esc(hosp.address)}` : ''}</p>` : ''}
+      ${!hosp ? '<p class="sos-aviso">Todavía no cargamos el teléfono del hospital local.</p>' : ''}
+      ${pol && pol.phone ? `<p class="sos-aviso">Comisaría local: <a href="tel:${esc(tel(pol.phone))}">${esc(pol.phone)}</a></p>` : ''}
+      ${hasGL && hosp ? `<p><button class="btn btn--primary" type="button" data-action="guiar" data-id="${esc(hosp.id)}" data-modo="car">🧭 Guiarme al hospital (en auto)</button></p>` : ''}
+      <p class="sos-aviso">Si no podés hablar, mandá un mensaje de texto al 911 o avisale a alguien cerca.</p>`);
+    // Los botones de este cuadro viven fuera del panel: hay que conectarlos acá.
+    modalRoot.querySelector('[data-action="guiar"]')?.addEventListener('click', (e) => {
+      const el = e.currentTarget; closeModal(); emit('guiar:ir', { id: el.dataset.id, modo: el.dataset.modo || 'car' });
+    });
+  }
   // ---------- Fin de semana ----------
   function openFinde() {
     const secs = armarFinde(places);
@@ -1518,6 +1577,7 @@ ${hasBarrios ? '<button class="fab fab--text" id="btn-barrios" type="button" ari
     else if (o?.dataset.open === 'llegando') openLlegando();
     else if (o?.dataset.open === 'historia') openHistoria();
     else if (o?.dataset.open === 'oficios') openOficios();
+    else if (o?.dataset.open === 'micros') openMicros();
     else if (o?.dataset.open === 'caminos') openCaminos();
     else if (o?.dataset.open === 'semana') openSemana();
     else if (o?.dataset.open === 'pesca') openPesca();
@@ -1527,6 +1587,7 @@ ${hasBarrios ? '<button class="fab fab--text" id="btn-barrios" type="button" ari
     else if (o?.dataset.open === 'midia') openMiDia(o.dataset.mode);
   });
   root.querySelector('#btn-help').addEventListener('click', openHelp);
+  root.querySelector('#btn-sos').addEventListener('click', openSos);
   // Guía de bienvenida: solo la primera vez (y si no hay otra ventana abierta)
   setTimeout(() => { if (!modalRoot.querySelector('.modal') && !window.__noIntro && !new URLSearchParams(location.search).has('quiosco')) iniciarIntro(); }, 3500);
 
@@ -1562,15 +1623,20 @@ ${hasBarrios ? '<button class="fab fab--text" id="btn-barrios" type="button" ari
   function renderAvisos() {
     const manuales = (agenda.avisos || []).filter((a) => a.from <= hoyISO && hoyISO <= a.to).map((a) => ({ ...a, nivel: 2, manual: true }));
     const turnoHoy = turnos.filter((t) => t.from <= hoyISO && hoyISO <= t.to).map((t) => { const p = byId.get(t.placeId); const nombre = p?.name || t.name; return nombre ? { tipo: 'turno', nivel: 0, title: `Farmacia de turno: ${nombre}`, text: [p?.address || t.address, t.note].filter((x) => x && !/a completar/i.test(x)).join(' · '), manual: true } : null; }).filter(Boolean);
-    const todos = [...turnoHoy, ...manuales, ...avisosClimaAuto.map((a) => ({ ...a, title: a.titulo, text: a.texto }))].filter((a) => !cerrados.has(a.title));
-    avisosBox.innerHTML = todos
-      .slice(0, 4)
-      .map((a, i) => `<div class="aviso aviso--${a.tipo}${a.nivel >= 2 ? ' aviso--alto' : ''}" role="alert">
-        <span class="aviso__ico" aria-hidden="true">${a.tipo === 'ruta' ? '🚧' : a.tipo === 'clima' ? '⛈️' : a.tipo === 'turno' ? '💊' : '⚠️'}</span>
+    const todos = [...manuales, ...avisosClimaAuto.map((a) => ({ ...a, title: a.titulo, text: a.texto }))].filter((a) => !cerrados.has(a.title));
+    const una = (a) => `<div class="aviso aviso--${a.tipo}${a.nivel >= 2 ? ' aviso--alto' : ''}" role="alert">
+        <span class="aviso__ico" aria-hidden="true">${a.tipo === 'ruta' ? '🚧' : a.tipo === 'clima' ? '⛈️' : '⚠️'}</span>
         <div><b>${esc(a.title)}</b>${a.text ? `<span>${esc(a.text)}</span>` : ''}${a.manual ? '' : `<small>Aviso automático según el pronóstico. No es una alerta oficial: <a href="${SMN}" target="_blank" rel="noopener noreferrer">ver alertas del Servicio Meteorológico</a>.</small>`}</div>
-        <button type="button" class="aviso__x" data-aviso="${esc(a.title)}" aria-label="Cerrar este aviso">✕</button></div>`)
-      .join('');
+        <button type="button" class="aviso__x" data-aviso="${esc(a.title)}" aria-label="Cerrar este aviso">✕</button></div>`;
+    const lista = todos.slice(0, 4);
+    // Los avisos no tapan el panel: se ve una sola franja y se despliega al tocarla.
+    avisosBox.innerHTML = !lista.length ? '' : `<details class="avisos__res" ${avisosAbiertos ? 'open' : ''}>
+      <summary><span class="aviso__ico" aria-hidden="true">⚠️</span><b>${lista.length === 1 ? esc(lista[0].title) : `${lista.length} avisos para hoy`}</b><span class="avisos__mas">Ver</span></summary>
+      ${lista.map(una).join('')}
+    </details>`;
   }
+  let avisosAbiertos = false;
+  avisosBox.addEventListener('toggle', (e) => { if (e.target.classList?.contains('avisos__res')) avisosAbiertos = e.target.open; }, true);
   avisosBox.addEventListener('click', (e) => {
     const x = e.target.closest('[data-aviso]');
     if (!x) return;

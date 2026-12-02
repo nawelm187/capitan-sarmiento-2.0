@@ -5,6 +5,7 @@ import { toLocal } from './geo.js';
 import { hash2 } from './util.js';
 import { HEIGHT_FACTOR } from './config.js';
 import { ChunkedBuildings } from './buildings.js';
+import { aplicarMateriales } from './materiales.js';
 import { roadWidth, makeGrid, onPavement, findMedians } from './roads.js';
 import { buildRoadMeshes } from './road-mesh.js';
 
@@ -233,6 +234,7 @@ export async function buildWorld(scene, gj, meta, { lowEnd = false, onProgress =
   // Se agrupan en celdas de 400 m (un mesh por celda): la cámara y las sombras descartan lo que no se ve.
   // Se arman en tandas chicas para que la pantalla de carga siga animada.
   const buildingMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0 });
+  if (!lowEnd) aplicarMateriales(buildingMat); // ladrillo, revoque y chapa dibujados con código (celulares modestos: lisos)
   const buildings = new THREE.Group();
   buildings.name = 'buildings';
   let chunksOk = false;

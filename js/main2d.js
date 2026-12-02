@@ -2,6 +2,7 @@
 import { setCenter } from './geo.js';
 import { loadPrefs, applyPrefs } from './prefs.js';
 import { loadIconFont } from './icons.js';
+import { iniciarIconos } from './iconos.js';
 import { buildStreetIndex } from './streets.js';
 import { initMap2D } from './map2d.js';
 import { initUI } from './ui.js';
@@ -34,7 +35,7 @@ async function main() {
   if (titleEl) titleEl.textContent = `${meta.title?.[0] ?? meta.town} ${meta.title?.[1] ?? ''}`.trim();
   document.title = `${meta.name} · ${meta.town}`;
   progress(10); setMsg('Descargando datos…');
-  const [gj, places, tours, guides, landmarks, pending, barriosData, turnos, agenda, perdidos, opiniones, historia, oficios, populares, rural] = await Promise.all([
+  const [gj, places, tours, guides, landmarks, pending, barriosData, turnos, agenda, perdidos, opiniones, historia, oficios, populares, rural, transporte] = await Promise.all([
     getJSON('data/sarmiento-osm.geojson', v),
     getJSON('data/places.json', v),
     getJSON('data/tours.json', v),
@@ -50,7 +51,9 @@ async function main() {
     optional(getJSON('data/oficios.json', v), []),
     optional(getJSON('data/populares.json', v), []),
     optional(getJSON('data/rural.json', v), { caminos: [], semanal: [] }),
+    optional(getJSON('data/transporte.json', v), []),
   ]);
+  iniciarIconos();
   loadIconFont(places);
   progress(70); setMsg('Armando el mapa…'); await nextFrame();
 
@@ -60,7 +63,7 @@ async function main() {
   const start = (wanted ? spots.find((q) => norm(q.name).includes(wanted) || norm(q.id) === wanted) : meta.startPlace === undefined ? spots.find((q) => q.icon === 'banconacion' || q.kind === 'banconacion') : null) || meta.focus || null;
 
   const m2 = initMap2D({ gj, places, barrios: barriosData, tours, meta, start, reducedMotion: prefs.calm, lowEnd: true });
-  initUI({ meta, places, pending, turnos, agenda, perdidos, opiniones, historia, oficios, populares, rural, streets: buildStreetIndex(m2.roads), tours, guides, nav: m2.nav, labels: m2.labels, controls: m2.controls, hasGL: true, hasBarrios: m2.barriosCount > 0, hasCalles: true });
+  initUI({ meta, places, pending, turnos, agenda, perdidos, opiniones, historia, oficios, populares, rural, transporte, streets: buildStreetIndex(m2.roads), tours, guides, nav: m2.nav, labels: m2.labels, controls: m2.controls, hasGL: true, hasBarrios: m2.barriosCount > 0, hasCalles: true });
   progress(100);
   setTimeout(() => splash.classList.add('hide'), 300);
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('./sw.js').catch(() => {});

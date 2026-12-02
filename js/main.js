@@ -22,6 +22,7 @@ import { initCasas } from './casas-destacadas.js';
 import { initBarrios } from './barrios.js';
 import { initLabels } from './labels.js';
 import { initNav } from './nav.js';
+import { initGuiar } from './guiar.js';
 import { initLife } from './life.js';
 import { initMascotas } from './mascotas.js';
 import { initUI } from './ui.js';
@@ -29,6 +30,7 @@ import { buildStreetIndex } from './streets.js';
 import { initStreetLabels } from './streetlabels.js';
 import { loadPrefs, applyPrefs } from './prefs.js';
 import { loadIconFont } from './icons.js';
+import { iniciarIconos } from './iconos.js';
 import { initMap2D } from './map2d.js';
 import { initAtmosphere } from './atmosphere.js';
 
@@ -127,7 +129,7 @@ async function main() {
   document.title = `${meta.name} · ${meta.town}`;
 
   await stage(8, 'Descargando datos…');
-  const [gj, places, tours, guides, landmarks, casonas, mascots, pending, barriosData, turnos, agenda, perdidos, opiniones, historia, oficios, populares, rural] = await Promise.all([
+  const [gj, places, tours, guides, landmarks, casonas, mascots, pending, barriosData, turnos, agenda, perdidos, opiniones, historia, oficios, populares, rural, transporte] = await Promise.all([
     getJSON('data/sarmiento-osm.geojson', v),
     getJSON('data/places.json', v),
     getJSON('data/tours.json', v),
@@ -145,8 +147,10 @@ async function main() {
     optional(getJSON('data/oficios.json', v), []),
     optional(getJSON('data/populares.json', v), []),
     optional(getJSON('data/rural.json', v), { caminos: [], semanal: [] }),
+    optional(getJSON('data/transporte.json', v), []),
   ]);
 
+  iniciarIconos();
   loadIconFont(places); // íconos de Google (tipografía chica); mientras tanto se ven los de respaldo
   await stage(40);
 
@@ -168,7 +172,7 @@ async function main() {
     const start = (wantedStart ? spots.find((q) => norm2(q.name).includes(wantedStart) || norm2(q.id) === wantedStart) : meta.startPlace === undefined ? spots.find((q) => q.icon === 'banconacion' || q.kind === 'banconacion') : null) || meta.focus || null;
     await stage(70, 'Armando el mapa…');
     const m2 = initMap2D({ gj, places, barrios: barriosData, tours, meta, start, reducedMotion: prefs.calm, lowEnd: LOW_END });
-    initUI({ meta, places, pending, turnos, agenda, perdidos, opiniones, historia, oficios, populares, rural, streets: buildStreetIndex(m2.roads), tours, guides, nav: m2.nav, labels: m2.labels, controls: m2.controls, hasGL: true, hasBarrios: m2.barriosCount > 0, hasCalles: true });
+    initUI({ meta, places, pending, turnos, agenda, perdidos, opiniones, historia, oficios, populares, rural, transporte, streets: buildStreetIndex(m2.roads), tours, guides, nav: m2.nav, labels: m2.labels, controls: m2.controls, hasGL: true, hasBarrios: m2.barriosCount > 0, hasCalles: true });
     hideSplash();
     return;
   }
@@ -177,7 +181,7 @@ async function main() {
     warn.className = 'nogl';
     warn.textContent = prefs.simple ? 'Modo lista (sin 3D). Podés volver a la maqueta desde «Accesibilidad».' : 'Tu navegador no pudo iniciar la maqueta 3D. Podés usar la guía en modo lista.';
     document.body.append(warn);
-    initUI({ meta, places, pending, turnos, agenda, perdidos, opiniones, historia, oficios, populares, rural, tours, guides, nav: stubNav(tours, places), labels: stubLabels, controls: null, hasGL: false, hasBarrios: false });
+    initUI({ meta, places, pending, turnos, agenda, perdidos, opiniones, historia, oficios, populares, rural, transporte, tours, guides, nav: stubNav(tours, places), labels: stubLabels, controls: null, hasGL: false, hasBarrios: false });
     hideSplash();
     return;
   }
@@ -304,6 +308,7 @@ async function main() {
 
   const labels = initLabels(scene, places);
   const nav = initNav(scene, camera, controls, places, tours, world);
+  const guiar = initGuiar({ scene, camera, controls, world, places, meta, nav });
   const barrios = initBarrios(scene, barriosData);
   const calleLabels = initStreetLabels(scene, world);
   on('calles:toggle', () => { calleLabels.setEnabled(!calleLabels.enabled); emit('calles:state', calleLabels.enabled); });
@@ -314,7 +319,8 @@ async function main() {
     const ll = toLngLat(b.x, b.z);
     nav.flyTo(ll.lng, ll.lat, { dist: clamp(b.size * 1.1, controls.minDistance + 60, controls.maxDistance), pitch: 55, dur: 1.2 });
   });
-  const ui = initUI({ meta, places, pending, turnos, agenda, perdidos, opiniones, historia, oficios, populares, rural, streets: buildStreetIndex(world.roads), tours, guides, nav, labels, controls, hasGL: true, hasBarrios: barrios.count > 0, hasCalles: calleLabels.count > 0 });
+  const ui = initUI({ meta, places, pending, turnos, agenda, perdidos, opiniones, historia, oficios, populares, rural, transporte, streets: buildStreetIndex(world.roads), tours, guides, nav, labels, controls, hasGL: true, hasBarrios: barrios.count > 0, hasCalles: calleLabels.count > 0 });
+  guiar.montar();
   atm.onInfo((i) => emit('weather:update', i));
   setProgress(95);
 
@@ -399,6 +405,7 @@ async function main() {
   renderer.setAnimationLoop(() => {
     const dt = Math.min(0.1, clock.getDelta());
     nav.update(dt);
+    guiar.update(dt);
     life.update(dt, controls.target, camera.position.distanceTo(controls.target));
     if ((frameN++ & 7) === 0) world.updateDetail?.(camera.position);
     mascotas.update(dt);
