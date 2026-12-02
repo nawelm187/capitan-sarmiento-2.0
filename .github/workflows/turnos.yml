@@ -1,0 +1,31 @@
+# Actualiza solo la farmacia de turno todos los días (lee https://farmaciasdeturnohoy.site/capitan-sarmiento/farmacias-de-turno).
+# Para correrlo a mano: pestaña "Actions" de tu repositorio → "Farmacia de turno" → "Run workflow".
+name: Farmacia de turno
+on:
+  schedule:
+    - cron: '45 10 * * *'   # 07:45 hora de Argentina
+    - cron: '15 12 * * *'   # 09:15 hora de Argentina (por si la página se actualiza tarde)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  turnos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Leer la farmacia de turno
+        run: node tools/turnos.mjs --web
+      - name: Guardar cambios (si los hay)
+        run: |
+          if [ -n "$(git status --porcelain data/turnos.json data/meta.json)" ]; then
+            git config user.name "turnos-bot"
+            git config user.email "turnos-bot@users.noreply.github.com"
+            git add data/turnos.json data/meta.json
+            git commit -m "Actualiza la farmacia de turno"
+            git push
+          else
+            echo "Sin cambios"
+          fi

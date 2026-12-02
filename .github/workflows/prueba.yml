@@ -1,0 +1,54 @@
+# Abre la guía publicada en un navegador de verdad y revisa que funcione (búsqueda, pestañas, errores, accesibilidad).
+# Corre después de cada publicación y todos los días. Si falla, abre un aviso (Issue) en tu repositorio.
+name: Prueba del sitio
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '30 11 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Esperar a que se publique
+        if: github.event_name == 'push'
+        run: sleep 150
+      - name: Instalar el navegador
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Probar la guía
+        id: prueba
+        env:
+          AXE: '1'
+        run: node tools/prueba.mjs
+        continue-on-error: true
+      - name: Abrir o actualizar el aviso si falló
+        if: steps.prueba.outputs.fallo == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CUERPO: ${{ steps.prueba.outputs.cuerpo }}
+        run: |
+          gh label create prueba --color FBCA04 --description "Aviso automático de la prueba del sitio" 2>/dev/null || true
+          n=$(gh issue list --label prueba --state open --json number --jq '.[0].number')
+          if [ -z "$n" ]; then
+            gh issue create --label prueba --title "🧪 La prueba automática de la guía falló" --body "$CUERPO"
+          else
+            gh issue comment "$n" --body "Sigue fallando:"$'\n'"$CUERPO"
+          fi
+      - name: Cerrar el aviso si ya pasa
+        if: steps.prueba.outputs.fallo == 'no'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --label prueba --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "✅ La prueba volvió a pasar."
+          done

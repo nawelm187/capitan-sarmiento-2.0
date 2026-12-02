@@ -1,0 +1,43 @@
+# Vigila la web cada 30 minutos. Si se cae, abre un aviso (Issue) en tu repositorio y GitHub te lo manda por mail.
+# Cuando vuelve a funcionar, cierra el aviso solo. Para correrlo a mano: Actions → «Monitoreo» → Run workflow.
+name: Monitoreo
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Revisar la web
+        id: chequeo
+        run: node tools/monitoreo.mjs
+        continue-on-error: true
+      - name: Abrir o actualizar el aviso si falló
+        if: steps.chequeo.outputs.fallo == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CUERPO: ${{ steps.chequeo.outputs.cuerpo }}
+        run: |
+          gh label create monitoreo --color D93F0B --description "Aviso automático del monitoreo" 2>/dev/null || true
+          n=$(gh issue list --label monitoreo --state open --json number --jq '.[0].number')
+          if [ -z "$n" ]; then
+            gh issue create --label monitoreo --title "🚨 La guía de Capitán Sarmiento tiene un problema" --body "$CUERPO"
+          else
+            gh issue comment "$n" --body "Sigue fallando ($(date -u +%H:%M) UTC):"$'\n'"$CUERPO"
+          fi
+      - name: Cerrar el aviso si ya funciona
+        if: steps.chequeo.outputs.fallo == 'no'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --label monitoreo --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "✅ La web volvió a funcionar."
+          done
