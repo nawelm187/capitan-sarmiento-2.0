@@ -1,5 +1,67 @@
 # Historial de cambios
 
+## 1.41.0 · 2026-12-01
+- Íconos profesionales: todos los emojis de la pantalla se reemplazan por íconos de trazo propios (js/iconos.js). `?iconos=0` los apaga.
+- Cartel izquierdo más liviano: las **Capas** (para prender/apagar todos los puntos de interés) aparecen abiertas y primero; los avisos van plegados; se sacó la frase del encabezado.
+- Horarios de micros visibles: línea «Próximo micro» con botón Horarios en Lugares y en Hoy; el cuadro Micros muestra «Todos los horarios».
+
+## 1.40.0 · 2026-12-01
+- Materiales dibujados con código en los edificios: ladrillo a la vista (paredes rojizas), revoque con grano, chapa acanalada en techos inclinados. Se desvanecen con la distancia y no se usan en celulares modestos. `?materiales=0` los apaga.
+- GUIA-DE-COMANDOS.md: todos los comandos, en orden.
+
+## 1.39.2 · 2026-11-29
+- Arreglo: el botón «Guiarme al hospital» del cuadro de Emergencia no respondía.
+
+## 1.39.1 · 2026-11-29
+- El botón de ubicación ahora es «📍 Mi ubicación», igual que Mapa/Calles/Barrios.
+- Los recorridos automáticos se actualizan solos al aplicar la actualización y al correr `npm run publicar` (arregla los errores «usa el lugar inexistente»).
+
+## 1.39.0 · 2026-11-28
+- Pulido visual: guía paso a paso con barra de progreso y animaciones, botón Emergencia con latido suave, modo oscuro en la guía.
+- `npm run publicar`: revisa el proyecto, detecta por qué la página da 404 (rama, remoto, Pages) y sube todo con `-- --subir`. Guía en PUBLICAR.md.
+
+## 1.38.0 · 2026-11-28
+- 🆘 Botón «Emergencia» siempre a mano: abre botones grandes para llamar con un toque a Policía (911), Bomberos (100), Ambulancia (107) y Hospital local, con «Guiarme al hospital».
+
+## 1.37.2 · 2026-11-28
+- Micros: aclara que en Sarmiento no hay terminal (los micros paran en la parada).
+
+## 1.37.1 · 2026-11-28
+- Micros: horarios de Chevallier hacia Pergamino y San Antonio de Areco, llegadas desde Retiro y Liniers, y llegadas de Empresa Argentina (todos marcados «verificar»).
+
+## 1.37.0 · 2026-11-28
+- 🚌 Micros: botón en «Hoy» con las próximas salidas y llegadas (`fuentes/transporte.txt` → `npm run transporte`). Trae 3 llegadas de Chevallier marcadas «verificar».
+- 🧭 «Guiarme por mis lugares»: elegís varios lugares favoritos y la guía los ordena y te lleva de uno a otro.
+
+## 1.36.0 · 2026-11-27
+- Mini Google Maps: botón 📍 «dónde estoy» (punto azul con tu ubicación en el mapa 3D).
+- «🧭 Guiarme en el mapa» en cada lugar: ruta por las calles reales, giros paso a paso («Girá a la derecha en…»), distancia y minutos, cámara que te sigue, voz opcional, recalcula si te desviás, a pie o en auto.
+- «▶ Probar sin GPS» recorre la ruta en el mapa (sirve desde casa). Fuera del pueblo muestra la ruta desde la plaza.
+- Botón «Mandar por WhatsApp» en cada lugar.
+
+## 1.35.1 · 2026-11-26
+- /casas: nuevo botón «🔗 Unir casas»: tocás las partes de una misma casa y se funden en una sola (contorno exacto; si no se tocan, se rellena). Se puede deshacer.
+- Mapas de /casas, /ubicar, /reubicar y /barrios: el satélite ya no muestra «Map data not yet available» al acercar (zoom máximo 17 por defecto, con selector «Detalle del satélite»).
+
+## 1.35.0 · 2026-11-26
+
+- **📍 `/ubicar` ahora es un mapa** (satélite, calles o solo dibujo): elegís un lugar sin ubicar de la lista, tocás en el mapa donde está, afinás arrastrando el punto amarillo y guardás. También podés **crear un lugar nuevo** (nombre, tipo, dirección y el punto en el mapa), **mover** uno ya puesto (tocarlo o buscarlo por nombre y arrastrarlo) o **eliminarlo**. Siguen estando «No va en la guía» y «Armar el mapa».
+- **Lugares al borde del mapa:** un lugar que queda hasta 800 m fuera del recuadro (como Haras El Paraíso) ahora se carga igual en vez de quedar «fuera del mapa». La lista de `/ubicar` también muestra los que estaban marcados así.
+
+## 1.34.1 · 2026-11-26
+
+- **`/casas` mucho más rápido y exacto para agregar casas a mano:**
+  - **Casa de 1 toque:** tocás el centro del techo y se pone una casa del tamaño que elijas (frente y fondo), ya alineada a la calle más cercana.
+  - **Ajustar:** elegís una casa (también las que ya habías guardado) y arrastrás una esquina para estirarla (sigue siendo rectángulo), el centro para moverla, y la girás de a 90°, 5° o 1°.
+  - **Imán:** las esquinas y paredes se pegan a las casas vecinas, para que las medianeras queden justas.
+  - **Copiar casa**, **Quitar esta casa** (o tecla Supr) y deshacer.
+
+## 1.34.0 · 2026-11-26
+
+- **🏠 `npm run casas`:** baja las casas y edificios que OpenStreetMap no tiene (detectados por satélite, Microsoft Global ML Building Footprints, CDLA Permissive 2.0) para todo el recuadro del mapa (el pueblo y La Luisa si entran), descarta los que ya están y los suma. Se vuelve a aplicar solo con `npm run mapa`. Con el crédito en «Aviso importante».
+- **✏️ `/casas`:** página (con `npm run serve`, en `localhost:8080/casas`) con mapa satelital para dibujar una casa que falta (rectángulo en 3 toques o forma libre, con altura) y para borrar las que están mal hechas. Se guarda en `fuentes/casas-manual.json` (tuyo, no se pisa) y se vuelve a aplicar solo al actualizar el mapa.
+- `npm run mapa` y `apply-update` ahora ponen el crédito correcto según la fuente de edificios (Microsoft u Overture).
+
 ## 1.33.1 · 2026-11-26
 
 - Se sacó el cartel «+N sin ubicar» de las capas: el público no tiene por qué verlo. Lo pendiente se sigue viendo con `npm run salud` y en `localhost:8080/ubicar`.

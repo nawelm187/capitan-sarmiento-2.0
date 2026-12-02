@@ -27,10 +27,12 @@ try {
 const srcs = readdirSync(root + 'fuentes').filter((f) => /^edificios.*\.(geojson|geojsonl|json)$/i.test(f)).sort().map((f) => 'fuentes/' + f);
 if (srcs.length) {
   console.log('\n2/4  Sumando los edificios reales…');
-  run('tools/import-buildings.mjs', ...srcs, '--source=Overture Maps Foundation (Google Open Buildings)');
+  run('tools/import-buildings.mjs', ...srcs, '--source=' + [...new Set(srcs.map((f) => (/microsoft/i.test(f) ? 'Microsoft Global ML Building Footprints (CDLA Permissive 2.0)' : 'Overture Maps Foundation (Google Open Buildings)')))].join(' + '));
+  run('tools/casas-manual.mjs'); // tus casas dibujadas / borradas en /casas
   try { const m = JSON.parse(readFileSync(root + 'data/meta.json', 'utf8')); if (m.approxZonas) run('tools/fill-buildings.mjs', `--zona=${m.approxZonas}`); } catch { /* sin zonas aproximadas */ }
 } else {
   console.log('\n2/4  No encontré archivos fuentes/edificios*.geojson: el mapa queda con los edificios de OpenStreetMap solamente (npm run fill agrega casas aproximadas).');
+  run('tools/casas-manual.mjs'); // tus casas dibujadas / borradas en /casas
 }
 
 console.log('\n3/4  Bajando lugares y edificios especiales (iglesias, museo, municipalidad…)…');

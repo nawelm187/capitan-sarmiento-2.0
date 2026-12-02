@@ -23,7 +23,7 @@ try { node('tools/respaldo.mjs', '--silencioso'); } catch { /* sin respaldo prev
 
 // 1. package.json
 const pkg = JSON.parse(await rd('package.json'));
-pkg.scripts = { ...pkg.scripts, serve: 'node tools/serve.mjs', fill: 'node tools/fill-buildings.mjs', mapa: 'node tools/rebuild-map.mjs', buildings: 'node tools/import-buildings.mjs', calles: 'node tools/calles.mjs', lugares: 'node tools/lugares.mjs', extras: 'node tools/extras.mjs', recorridos: 'node tools/recorridos.mjs', guias: 'node tools/guias.mjs', respaldo: 'node tools/respaldo.mjs', agenda: 'node tools/agenda.mjs', datos: 'node tools/datos.mjs', luisa: 'node tools/fill-buildings.mjs --zona=luisa', qr: 'node tools/qr.mjs', contacto: 'node tools/contacto.mjs', fotos: 'node tools/fotos.mjs', perdidos: 'node tools/perdidos.mjs', visitas: 'node tools/visitas.mjs', opiniones: 'node tools/opiniones.mjs', seguridad: 'node tools/seguridad.mjs', monitoreo: 'node tools/monitoreo.mjs', historia: 'node tools/historia.mjs', oficios: 'node tools/oficios.mjs', salud: 'node tools/salud.mjs', rural: 'node tools/rural.mjs', colores: 'node tools/colores.mjs', reubicar: 'node tools/reubicar.mjs', revisar: 'node tools/serve.mjs', estadisticas: 'node tools/estadisticas.mjs', velocidad: 'npx --yes lighthouse http://localhost:8080 --view --only-categories=performance,accessibility,seo,best-practices' };
+pkg.scripts = { ...pkg.scripts, serve: 'node tools/serve.mjs', fill: 'node tools/fill-buildings.mjs', mapa: 'node tools/rebuild-map.mjs', buildings: 'node tools/import-buildings.mjs', calles: 'node tools/calles.mjs', lugares: 'node tools/lugares.mjs', extras: 'node tools/extras.mjs', recorridos: 'node tools/recorridos.mjs', guias: 'node tools/guias.mjs', respaldo: 'node tools/respaldo.mjs', agenda: 'node tools/agenda.mjs', datos: 'node tools/datos.mjs', luisa: 'node tools/fill-buildings.mjs --zona=luisa', qr: 'node tools/qr.mjs', contacto: 'node tools/contacto.mjs', fotos: 'node tools/fotos.mjs', perdidos: 'node tools/perdidos.mjs', visitas: 'node tools/visitas.mjs', opiniones: 'node tools/opiniones.mjs', seguridad: 'node tools/seguridad.mjs', monitoreo: 'node tools/monitoreo.mjs', historia: 'node tools/historia.mjs', oficios: 'node tools/oficios.mjs', transporte: 'node tools/transporte.mjs', publicar: 'node tools/publicar.mjs', salud: 'node tools/salud.mjs', rural: 'node tools/rural.mjs', colores: 'node tools/colores.mjs', casas: 'node tools/casas.mjs', 'casas-manual': 'node tools/casas-manual.mjs', reubicar: 'node tools/reubicar.mjs', revisar: 'node tools/serve.mjs', estadisticas: 'node tools/estadisticas.mjs', velocidad: 'npx --yes lighthouse http://localhost:8080 --view --only-categories=performance,accessibility,seo,best-practices' };
 await wr('package.json', JSON.stringify(pkg, null, 2) + '\n');
 console.log('✔ package.json: scripts serve (Node), fill y buildings');
 
@@ -94,7 +94,8 @@ const { readdirSync: ls0 } = await import('node:fs');
 const srcs = ls0(fileURLToPath(new URL('fuentes/', root))).filter((f) => /^edificios.*\.(geojson|geojsonl|json)$/i.test(f)).sort().map((f) => 'fuentes/' + f);
 if (srcs.length) {
   console.log('… importando edificios reales (puede tardar unos segundos)');
-  node('tools/import-buildings.mjs', ...srcs, '--source=Overture Maps Foundation (Google Open Buildings)');
+  node('tools/import-buildings.mjs', ...srcs, '--source=' + [...new Set(srcs.map((f) => (/microsoft/i.test(f) ? 'Microsoft Global ML Building Footprints (CDLA Permissive 2.0)' : 'Overture Maps Foundation (Google Open Buildings)')))].join(' + '));
+  if (existsSync(fileURLToPath(new URL('tools/casas-manual.mjs', root)))) node('tools/casas-manual.mjs'); // tus casas dibujadas / borradas en /casas
   // las casas aproximadas (si pediste `npm run luisa`) se vuelven a generar: la importación las borra
   try { const m = JSON.parse(await rd('data/meta.json')); if (m.approxZonas) node('tools/fill-buildings.mjs', `--zona=${m.approxZonas}`); } catch { /* sin data/meta.json */ }
 } else console.log('• No encontré archivos fuentes/edificios*.geojson: se omite la importación de edificios.');
@@ -135,6 +136,15 @@ if (A === 1 && B >= 1 && metaNow.version !== ver) {
   ].join('\n'));
   await wr('CHANGELOG.md', log);
 } else console.log(`• La versión ya es ${ver}; no se cambió.`);
+
+// 4a. Recorridos automáticos al día (si un lugar se movió o se borró, los recorridos no quedan apuntando a algo que no existe)
+try { node('tools/recorridos.mjs'); } catch { /* se puede correr a mano: npm run recorridos */ }
+
+// 4b. Micros: si hay fuentes/transporte.txt y todavía no existe data/transporte.json, se arma solo
+{
+  const { existsSync } = await import('node:fs');
+  if (existsSync(fileURLToPath(new URL('fuentes/transporte.txt', root))) && !existsSync(fileURLToPath(new URL('data/transporte.json', root)))) node('tools/transporte.mjs');
+}
 
 // 5. Lugares y edificios especiales: si todavía no hay ninguno, avisa cómo cargarlos
 try {

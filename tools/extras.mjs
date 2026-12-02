@@ -114,7 +114,8 @@ for (const row of rows) {
     if (!old && !twin(row, null)) pendientes.push({ id, name, type, address, status, verify });
     continue;
   }
-  const out = Math.abs(localOf(pos).x) > half || Math.abs(localOf(pos).z) > half;
+  // Un poco afuera del recuadro (hasta 800 m) se acepta igual: así entran lugares que quedan al borde, como Haras El Paraíso.
+  const out = Math.abs(localOf(pos).x) > half + 800 || Math.abs(localOf(pos).z) > half + 800;
   if (out) {
     if (!old) pendientes.push({ id, name, type, address, status: status || 'FUERA_DEL_MAPA', verify, outside: true });
     continue;

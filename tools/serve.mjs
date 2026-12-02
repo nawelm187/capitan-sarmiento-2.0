@@ -129,6 +129,23 @@ async function api(req, res, pathname) {
     for (const t of tools) await runNode(t, t === 'datos.mjs' ? ['--aplicar'] : []);
     return json(res, 200, { ok: true, hechos, ejecutados: [...tools] });
   }
+  if (pathname === '/api/casas') {
+    const file = path.join(ROOT, 'fuentes', 'casas-manual.json');
+    const man = existsSync(file) ? JSON.parse(await readFile(file, 'utf8')) : { casas: [], borrar: [] };
+    man.casas ||= []; man.borrar ||= [];
+    const num = (v) => Number.isFinite(+v) && v !== null && v !== '';
+    const ok = (p) => Array.isArray(p) && num(p[0]) && num(p[1]) && Math.abs(+p[0]) <= 180 && Math.abs(+p[1]) <= 90;
+    const quitar = new Set((Array.isArray(d.quitar) ? d.quitar : []).map(String));
+    man.casas = man.casas.filter((c) => !quitar.has(String(c.id)));
+    for (const c of (Array.isArray(d.agregar) ? d.agregar : []).slice(0, 300)) {
+      const ring = (Array.isArray(c.ring) ? c.ring : []).filter(ok).slice(0, 60).map((p) => [Math.round(+p[0] * 1e7) / 1e7, Math.round(+p[1] * 1e7) / 1e7]);
+      if (ring.length >= 3) man.casas.push({ id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), h: Math.min(40, Math.max(2.5, +c.h || 4)), ring });
+    }
+    for (const p of (Array.isArray(d.borrar) ? d.borrar : []).slice(0, 500)) if (ok(p)) man.borrar.push([Math.round(+p[0] * 1e7) / 1e7, Math.round(+p[1] * 1e7) / 1e7]);
+    await writeFile(file, JSON.stringify(man, null, 1) + '\n');
+    const r = await runNode('casas-manual.mjs');
+    return json(res, r.ok ? 200 : 500, r.ok ? { ok: true, casas: man.casas.length, borradas: man.borrar.length } : { error: r.out.slice(-400) });
+  }
   if (pathname === '/api/armar') {
     const r = await runNode('lugares.mjs', [], 580000);
     return json(res, r.ok ? 200 : 500, r.ok ? { ok: true } : { error: r.out.slice(-600) });
@@ -162,6 +179,7 @@ const server = createServer(async (req, res) => {
       try { return await api(req, res, rel); } catch (e) { return json(res, 500, { error: String(e.message || e) }); }
     }
     if (rel === '/ubicar' || rel === '/ubicar/') rel = '/tools/ubicar.html';
+    if (rel === '/casas' || rel === '/casas/') rel = '/tools/casas.html';
     if (rel === '/revisar' || rel === '/revisar/') rel = '/tools/revisar.html';
     if (rel === '/reubicar' || rel === '/reubicar/') rel = '/tools/reubicar.html';
     if (rel === '/barrios' || rel === '/barrios/') rel = '/tools/barrios.html';
@@ -193,6 +211,7 @@ server.listen(PORT, () => {
   console.log(`Guía Sarmiento en http://localhost:${PORT}  (Ctrl+C para cortar)`);
   console.log(`Para ubicar los lugares pendientes con un paso a paso: http://localhost:${PORT}/ubicar`);
   console.log(`Para dibujar los barrios sobre el mapa: http://localhost:${PORT}/barrios`);
+  console.log(`Para dibujar casas que faltan o borrar las mal hechas: http://localhost:${PORT}/casas`);
   console.log(`Para revisar mensajes que te mandan (opiniones, perdidos, datos): http://localhost:${PORT}/revisar`);
   console.log(`Para mover o eliminar lugares mal ubicados: http://localhost:${PORT}/reubicar`);
 });

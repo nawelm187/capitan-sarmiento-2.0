@@ -4,156 +4,258 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Ubicar lugares pendientes</title>
+<title>Ubicar lugares en el mapa</title>
 <style>
-  :root { --bg: #f6f3ec; --card: #fff; --ink: #1f2933; --muted: #66707a; --line: #ddd6c6; --navy: #1b3a5c; --ok: #1f7a4d; --warn: #8a6d1f; --bad: #b3261e; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #14181d; --card: #1d232a; --ink: #e8ecef; --muted: #98a2ab; --line: #2f3944; --navy: #8fb8e6; --ok: #5fcf97; --warn: #e0bd5c; --bad: #ff8a80; } }
+  :root { --bg: #eceae3; --card: #fff; --ink: #1f2933; --muted: #66707a; --line: #cfc9ba; --navy: #1b3a5c; --bad: #b3261e; --ok: #1f7a4d; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14181d; --card: #1d232a; --ink: #e8ecef; --muted: #98a2ab; --line: #2f3944; --navy: #8fb8e6; --bad: #ff8a80; --ok: #5fcf97; } }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
-  main { max-width: 860px; margin: 0 auto; padding: 16px; }
-  h1 { font-size: 22px; margin: 8px 0; }
-  .how { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 10px 0 14px; font-size: 14px; }
-  .how ol { margin: 6px 0 0; padding-left: 20px; }
-  .bar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 8px 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .bar input[type=search] { flex: 1; min-width: 180px; }
-  input, button { font: inherit; }
-  input[type=search], input[type=text] { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
-  button { padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
-  .btn { display: inline-block; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; display: grid; grid-template-columns: 1fr 320px; }
+  @media (max-width: 760px) { body { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } }
+  #stage { position: relative; min-height: 0; overflow: hidden; }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+  aside { background: var(--card); border-left: 1px solid var(--line); padding: 12px; overflow: auto; max-height: 100vh; }
+  h1 { font-size: 18px; margin: 0 0 6px; }
+  p, li { font-size: 13px; color: var(--muted); }
+  button { font: inherit; padding: 8px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
   button.main { background: var(--navy); color: #fff; border-color: var(--navy); }
   @media (prefers-color-scheme: dark) { button.main { color: #0d1620; } }
-  button:disabled { opacity: .55; cursor: wait; }
-  h2 { font-size: 15px; margin: 18px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-  .row { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; display: grid; gap: 8px; }
-  .row.done { border-color: var(--ok); }
-  .name { font-weight: 600; }
-  .addr { color: var(--muted); font-size: 14px; }
-  .tag { font-size: 11px; background: rgba(138,109,31,.15); color: var(--warn); border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
-  .acts { display: flex; gap: 6px; flex-wrap: wrap; }
-  .acts input { flex: 1; min-width: 200px; }
-  .msg { font-size: 13px; min-height: 1em; }
-  .msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); }
-  .off { padding: 18px; border: 2px dashed var(--bad); border-radius: 12px; }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .zoom { position: absolute; right: 10px; bottom: 10px; display: grid; gap: 6px; }
+  .zoom button { width: 40px; height: 40px; font-size: 22px; padding: 0; }
+  #hint { position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,.92); color: #1f2933; padding: 6px 10px; border-radius: 8px; font-size: 13px; max-width: 70%; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  ul { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+  li.b { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; display: flex; gap: 6px; align-items: center; cursor: pointer; color: var(--ink); }
+  li.b.sel { outline: 2px solid var(--navy); }
+  li.b i { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+  li.b span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  input[type=text] { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; }
+  .chk { display: block; font-size: 13px; margin: 6px 0; } .chk small { color: var(--muted); }
+  select { font: inherit; padding: 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  #credit { position: absolute; left: 6px; bottom: 4px; font-size: 10px; color: #222; background: rgba(255,255,255,.75); padding: 1px 5px; border-radius: 4px; }
+  .tag { font-size: 11px; border-radius: 999px; padding: 1px 7px; margin-left: 4px; background: rgba(31,122,77,.18); color: var(--ok); } .tag.del { background: rgba(179,38,30,.15); color: var(--bad); }
+  li.b.gone span { text-decoration: line-through; opacity: .6; }
+  .sec { margin: 10px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; opacity: .7; }
+  details.nuevo { border: 1px solid var(--line, #ccc); border-radius: 10px; padding: 6px 10px; margin: 8px 0; }
+  details.nuevo label { display: block; margin: 6px 0; } details.nuevo input, details.nuevo select { width: 100%; box-sizing: border-box; padding: 7px; font: inherit; }
+  li.b small { opacity: .7; display: block; font-weight: 400; } li.b.sinaddr small { display: none; }
+  .barra { position: sticky; bottom: 0; background: var(--bg, #fff); padding: 8px 0; border-top: 1px solid var(--line, #ccc); }
+  #state { font-size: 12px; min-height: 1.2em; } .ok { color: var(--ok); } .bad { color: var(--bad); }
 </style>
 </head>
 <body>
-<main>
-  <h1>Ubicar lugares pendientes</h1>
-  <div id="off" class="off" hidden>Esta página solo funciona abierta desde <b>npm run serve</b> en tu PC: <b>http://localhost:8080/ubicar</b></div>
-  <div id="app" hidden>
-    <div class="how">
-      <b>Cómo se hace (unos 15 segundos por lugar):</b>
-      <ol>
-        <li>Tocá <b>Buscar en Google Maps</b>: se abre el lugar en otra pestaña.</li>
-        <li>Clic <b>derecho</b> sobre el punto del lugar en el mapa → la primera línea son las coordenadas: clic para copiarlas. (O en el celular: Compartir → Copiar vínculo.)</li>
-        <li>Pegalas acá y tocá <b>Guardar</b>. Si el lugar no existe más, tocá <b>No va</b>.</li>
-        <li>Cuando termines (o cuando quieras ver cómo queda), tocá <b>Armar el mapa</b> (tarda 1 o 2 minutos).</li>
-      </ol>
-    </div>
-    <div class="bar">
-      <input type="search" id="q" placeholder="Buscar por nombre o dirección…" aria-label="Buscar">
-      <label><input type="checkbox" id="onlyAddr"> solo con dirección</label>
-      <button class="main" id="build">Armar el mapa</button>
-    </div>
-    <p id="count" class="addr"></p>
-    <div id="list"></div>
+<div id="stage">
+  <canvas id="cv" aria-label="Mapa para ubicar lugares"></canvas>
+  <div id="hint">Cargando…</div>
+  <div id="credit"></div>
+  <div class="zoom"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button></div>
+</div>
+<aside>
+  <h1>Ubicar lugares</h1>
+  <p id="off" class="bad" hidden>Esta página solo funciona abierta desde <b>npm run serve</b> en tu PC: http://localhost:8080/ubicar</p>
+  <p><b>Cómo se usa:</b> elegí un lugar de la lista (o <b>➕ Nuevo lugar</b>), <b>tocá en el mapa</b> donde está (podés arrastrar el punto amarillo para afinarlo) y tocá <b>Guardar ubicación</b>. Para corregir uno que ya está puesto, tocalo en el mapa o buscalo en la lista.</p>
+  <details class="nuevo" id="nuevoBox"><summary><b>➕ Nuevo lugar</b></summary>
+    <label>Nombre <input id="nNombre" type="text" placeholder="Ej.: Haras El Paraíso"></label>
+    <label>Tipo <select id="nTipo"></select></label>
+    <label>Dirección o referencia (opcional) <input id="nDir" type="text"></label>
+    <button id="nEmpezar" class="main">Elegir el punto en el mapa</button>
+  </details>
+  <input type="text" id="q" placeholder="Buscar por nombre…" aria-label="Buscar un lugar">
+  <label class="chk"><input type="checkbox" id="onlyAddr"> solo los que tienen dirección</label>
+  <div id="count" class="sec"></div>
+  <div class="row"><label>Fondo: <select id="bg"><option value="sat">Satélite</option><option value="osm">Calles (OpenStreetMap)</option><option value="none">Solo dibujo</option></select></label><label>Detalle del satélite: <select id="maxsat"><option value="17">Normal</option><option value="18">Alto</option><option value="19">Máximo</option></select></label></div>
+  <ul id="list"></ul>
+  <div class="barra">
+    <div id="sel" hidden><p><b id="selName"></b><br><span id="selInfo"></span></p></div>
+    <div class="row"><button class="main" id="save" disabled>Guardar ubicación</button><button id="skip" hidden>No va en la guía</button><button id="del" hidden>Eliminar lugar</button><button id="cancel" hidden>Cancelar</button></div>
+    <div id="state" role="status"></div>
+    <div class="row"><button id="build">Armar el mapa (1-2 min)</button></div>
   </div>
-</main>
+</aside>
 <script type="module">
+import { setCenter, toLocal, toLngLat } from '/js/geo.js';
 import { LAYERS, layerOfType } from '/js/layers.js';
 import { TYPES } from '/js/kinds.js';
 const $ = (s) => document.querySelector(s);
+const cv = $('#cv'); const ctx = cv.getContext('2d');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let pend = [];
-const done = new Set();
+const COLOR = { comer: '#d9620e', dormir: '#1e5fa0', compras: '#9b2a86', salud: '#d4202c', servicios: '#36862a', ver: '#e0a800' };
+let meta, blds = [], places = [], pend = [];
+let target = null;            // { k:'pend', p } | { k:'nuevo' } | { k:'exist', id }
+let ghost = null;             // punto amarillo {x,z} para pendiente o nuevo
+let moved = null;             // lugar existente movido {id,x,z}
+const hechos = new Set();
+const view = { s: 0.35, x: 0, z: 0 };
+let dpr = 1, W = 0, H = 0, bg = 'sat';
+const toPx = (x, z) => [(x - view.x) * view.s + W / 2, (z - view.z) * view.s + H / 2];
+const toM = (px, py) => ({ x: (px - W / 2) / view.s + view.x, z: (py - H / 2) / view.s + view.z });
 async function post(url, data) {
   const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
-  return j;
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Error ' + r.status); return j;
+}
+const msg = (t, c = '') => { $('#state').textContent = t; $('#state').className = c; };
+function resize() { dpr = Math.min(devicePixelRatio || 1, 2); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; draw(); }
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#dfe3cf'; ctx.fillRect(0, 0, W, H);
+  drawTiles();
+  ctx.lineWidth = 1; ctx.strokeStyle = bg === 'sat' ? 'rgba(255,255,255,.7)' : 'rgba(80,70,60,.6)'; ctx.fillStyle = bg === 'none' ? '#c9bfae' : 'rgba(255,255,255,.07)';
+  for (const b of blds) { ctx.beginPath(); b.forEach((p, i) => { const [x, y] = toPx(p.x, p.z); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  for (const p of places) {
+    const pp = moved && moved.id === p.id ? moved : p;
+    const [x, y] = toPx(pp.x, pp.z); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+    const sel = target?.k === 'exist' && target.id === p.id;
+    ctx.beginPath(); ctx.arc(x, y, sel ? 9 : 6, 0, 7); ctx.fillStyle = COLOR[p.cat] || '#1b3a5c'; ctx.fill(); ctx.lineWidth = sel ? 4 : 2; ctx.strokeStyle = sel ? '#ffeb3b' : '#fff'; ctx.stroke();
+    if (view.s > 0.8 || sel) { ctx.font = '600 12px system-ui'; ctx.textAlign = 'left'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(p.name, x + 11, y + 4); ctx.fillStyle = '#fff'; ctx.fillText(p.name, x + 11, y + 4); }
+  }
+  if (ghost) {
+    const [x, y] = toPx(ghost.x, ghost.z);
+    ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fillStyle = '#ffeb3b'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fillStyle = '#000'; ctx.fill();
+  }
+}
+const TILE = { osm: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, sat: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}` };
+const CREDIT = { osm: '© OpenStreetMap', sat: 'Imagen: Esri, Maxar, Earthstar Geographics', none: '' };
+const tiles = new Map(); let tileOk = 0, tileBad = 0, redrawQueued = false;
+const n2lng = (x, z) => (x / 2 ** z) * 360 - 180;
+const n2lat = (y, z) => (180 / Math.PI) * Math.atan(Math.sinh(Math.PI - (2 * Math.PI * y) / 2 ** z));
+const lng2x = (lng, z) => Math.floor(((lng + 180) / 360) * 2 ** z);
+const lat2y = (lat, z) => { const r = (lat * Math.PI) / 180; return Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z); };
+function drawTiles() {
+  if (bg === 'none' || !meta) return;
+  let z = Math.max(12, Math.min(bg === 'sat' ? maxSat : 19, Math.round(Math.log2(129500 * view.s))));
+  const a = toLngLat(...Object.values(toM(0, 0))), b = toLngLat(...Object.values(toM(W, H)));
+  let x0, x1, y0, y1;
+  for (;;) { x0 = lng2x(a.lng, z); x1 = lng2x(b.lng, z); y0 = lat2y(a.lat, z); y1 = lat2y(b.lat, z); if ((x1 - x0 + 1) * (y1 - y0 + 1) <= 70 || z <= 10) break; z--; }
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+    const key = `${bg}/${z}/${x}/${y}`;
+    let t = tiles.get(key);
+    if (!t) {
+      t = { img: new Image(), ok: false };
+      t.img.onload = () => { t.ok = true; tileOk++; if (!redrawQueued) { redrawQueued = true; requestAnimationFrame(() => { redrawQueued = false; draw(); }); } };
+      t.img.onerror = () => { tileBad++; if (tileBad > 4 && !tileOk) $('#hint').textContent = 'No se pudo bajar el fondo del mapa (¿sin internet?). Elegí «Solo dibujo».'; };
+      t.img.src = TILE[bg](z, x, y);
+      tiles.set(key, t);
+    }
+    if (!t.ok) continue;
+    const p1 = toLocal(n2lng(x, z), n2lat(y, z)), p2 = toLocal(n2lng(x + 1, z), n2lat(y + 1, z));
+    const [ax, ay] = toPx(p1.x, p1.z), [bx, by] = toPx(p2.x, p2.z);
+    ctx.drawImage(t.img, ax, ay, bx - ax + 0.7, by - ay + 0.7);
+  }
+}
+
+
+function nombreTarget() { return target?.k === 'pend' ? target.p.name : target?.k === 'nuevo' ? ($('#nNombre').value.trim() || 'Nuevo lugar') : target?.k === 'exist' ? places.find((x) => x.id === target.id)?.name : ''; }
+function ui() {
+  const q = $('#q').value.trim().toLowerCase(), onlyAddr = $('#onlyAddr').checked;
+  const pl = pend.filter((p) => !hechos.has(p.id) && (!q || (p.name + ' ' + (p.address || '')).toLowerCase().includes(q)) && (!onlyAddr || p.address));
+  const order = LAYERS.map((l) => l.id), grupos = new Map();
+  for (const p of pl) { const id = layerOfType(p.type); if (!grupos.has(id)) grupos.set(id, []); grupos.get(id).push(p); }
+  $('#count').textContent = `${pend.filter((p) => !hechos.has(p.id)).length} sin ubicar · ${hechos.size} resueltos hoy`;
+  let html = [...grupos.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])).map(([id, ps]) => `<li class="sec">${esc(LAYERS.find((l) => l.id === id)?.label || id)} (${ps.length})</li>` + ps.map((p) => `<li class="b ${target?.k === 'pend' && target.p.id === p.id ? 'sel' : ''}" data-pend="${esc(p.id)}"><i style="background:#ffeb3b;border:1px solid #000"></i><span>${esc(p.name)}${p.outside ? ' <small>(fuera del mapa)</small>' : ''}${p.verify ? ' <small>(verificar si existe)</small>' : ''}${p.address ? `<small>${esc(p.address)}</small>` : ''}</span></li>`).join('')).join('');
+  if (q.length >= 2) {
+    const ex = places.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 25);
+    if (ex.length) html += `<li class="sec">Ya ubicados (${ex.length})</li>` + ex.map((p) => `<li class="b ${target?.k === 'exist' && target.id === p.id ? 'sel' : ''}" data-ex="${esc(p.id)}"><i style="background:${COLOR[p.cat] || '#1b3a5c'}"></i><span>${esc(p.name)}</span></li>`).join('');
+  }
+  $('#list').innerHTML = html || '<li>No hay nada con ese filtro.</li>';
+  const t = target; $('#sel').hidden = !t;
+  $('#selName').textContent = nombreTarget() || '';
+  $('#selInfo').textContent = !t ? '' : t.k === 'exist' ? (moved ? 'Movido: tocá «Guardar ubicación».' : 'Arrastrá el punto para moverlo.') : ghost ? 'Arrastrá el punto amarillo para afinar y guardá.' : 'Tocá en el mapa donde está.';
+  $('#save').disabled = !(t && ((t.k !== 'exist' && ghost) || (t.k === 'exist' && moved)));
+  $('#skip').hidden = t?.k !== 'pend'; $('#del').hidden = t?.k !== 'exist'; $('#cancel').hidden = !t;
+  $('#hint').textContent = !t ? 'Elegí un lugar de la lista o tocá un punto del mapa.' : t.k === 'exist' ? 'Arrastrá el punto del lugar hasta su posición real.' : 'Tocá en el mapa donde queda «' + nombreTarget() + '».';
+}
+function elegir(t) { target = t; ghost = null; moved = null; msg(''); ui(); draw(); }
+function irA(x, z, s) { view.x = x; view.z = z; view.s = Math.max(view.s, s || 1.2); draw(); }
+async function cargarPlaces() {
+  const pl = await fetch('/data/places.json', { cache: 'no-store' }).then((r) => r.json());
+  places = pl.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng)).map((p) => { const q = toLocal(p.lng, p.lat); return { id: p.id, name: p.name, type: p.icon, cat: p.category, x: q.x, z: q.z, ox: q.x, oz: q.z }; });
 }
 async function load() {
   try {
-    const r = await fetch('/api/pendientes');
-    if (!r.ok) throw new Error();
-    const j = await r.json();
-    pend = j.pendientes.filter((p) => !p.outside);
-    $('#app').hidden = false;
-    draw();
-  } catch { $('#off').hidden = false; }
+    const [m, gj, pj] = await Promise.all([fetch('/data/meta.json').then((r) => r.json()), fetch('/data/sarmiento-osm.geojson').then((r) => r.json()).catch(() => ({ features: [] })), fetch('/api/pendientes').then((r) => { if (!r.ok) throw new Error(); return r.json(); })]);
+    meta = m; setCenter(m.center); pend = pj.pendientes || [];
+    for (const f of gj.features || []) { if (f.properties?.kind !== 'building') continue; const g = f.geometry; const ring = g.type === 'Polygon' ? g.coordinates[0] : g.type === 'MultiPolygon' ? g.coordinates[0]?.[0] : null; if (ring) blds.push(ring.map(([lng, lat]) => toLocal(lng, lat))); }
+    await cargarPlaces();
+    const sel = $('#nTipo'); const por = new Map();
+    for (const [k, v] of Object.entries(TYPES)) { const l = layerOfType(k); if (!por.has(l)) por.set(l, []); por.get(l).push([k, v.label]); }
+    sel.innerHTML = LAYERS.filter((l) => por.has(l.id)).map((l) => `<optgroup label="${esc(l.label)}">${por.get(l.id).sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([k, lab]) => `<option value="${k}">${esc(lab)}</option>`).join('')}</optgroup>`).join('');
+    resize(); const half = m.osm?.halfSizeMeters ?? 2000; view.s = Math.min(W, H) / (Math.min(half, 1500) * 2); view.x = 0; view.z = 0;
+    ui(); draw(); $('#credit').textContent = CREDIT[bg];
+  } catch { $('#off').hidden = false; $('#hint').textContent = ''; }
 }
-function draw() {
-  const q = $('#q').value.trim().toLowerCase();
-  const onlyAddr = $('#onlyAddr').checked;
-  const list = pend.filter((p) => (!q || (p.name + ' ' + (p.address || '')).toLowerCase().includes(q)) && (!onlyAddr || p.address));
-  const order = LAYERS.map((l) => l.id);
-  const groups = new Map();
-  for (const p of list) {
-    const id = layerOfType(p.type);
-    if (!groups.has(id)) groups.set(id, []);
-    groups.get(id).push(p);
-  }
-  const left = pend.filter((p) => !done.has(p.id)).length;
-  $('#count').textContent = `${left} sin ubicar · ${done.size} resueltos en esta sesión`;
-  $('#list').innerHTML = [...groups.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])).map(([id, ps]) => `
-    <h2>${esc(LAYERS.find((l) => l.id === id)?.label || id)} (${ps.length})</h2>
-    ${ps.map((p) => {
-      const url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${p.name} ${p.address || ''} Capitán Sarmiento, Buenos Aires`);
-      return `<div class="row ${done.has(p.id) ? 'done' : ''}" data-id="${esc(p.id)}">
-        <div><span class="name">${esc(p.name)}</span>${p.verify ? '<span class="tag">verificar si existe</span>' : ''}<br><span class="addr">${esc(TYPES[p.type]?.label || p.type)}${p.address ? ' · ' + esc(p.address) : ''}</span></div>
-        <div class="acts">
-          <a class="btn" href="${url}" target="_blank" rel="noopener">Buscar en Google Maps ↗</a>
-          <input type="text" placeholder="Pegá acá las coordenadas o el link" aria-label="Ubicación de ${esc(p.name)}">
-          <button type="button" class="main" data-save>Guardar</button>
-          <button type="button" data-skip title="No existe más o no va en la guía">No va</button>
-        </div>
-        <div class="msg ${done.has(p.id) ? 'ok' : ''}">${done.has(p.id) ? '✔ Guardado' : ''}</div>
-      </div>`;
-    }).join('')}`).join('') || '<p class="addr">No hay nada para mostrar con ese filtro.</p>';
-}
-$('#list').addEventListener('click', async (e) => {
-  const row = e.target.closest('.row');
-  if (!row) return;
-  const p = pend.find((x) => x.id === row.dataset.id);
-  const msg = row.querySelector('.msg');
-  const set = (t, c = '') => { msg.textContent = t; msg.className = 'msg ' + c; };
-  if (e.target.matches('[data-save]')) {
-    const spec = row.querySelector('input').value.trim();
-    if (!spec) return set('Pegá primero las coordenadas o el link.', 'bad');
-    e.target.disabled = true;
-    set('Guardando…');
-    try {
-      const j = await post('/api/ubicar', { name: p.name, type: p.type, spec, address: p.address });
-      done.add(p.id);
-      set(`✔ Guardado (${j.lat}, ${j.lng})`, 'ok');
-      row.classList.add('done');
-      $('#count').textContent = `${pend.filter((x) => !done.has(x.id)).length} sin ubicar · ${done.size} resueltos en esta sesión`;
-    } catch (err) { set(err.message, 'bad'); }
-    e.target.disabled = false;
-  } else if (e.target.matches('[data-skip]')) {
-    if (!confirm(`¿Sacar "${p.name}" de la lista? (no existe más o no va en la guía)`)) return;
-    try {
-      await post('/api/descartar', { name: p.name });
-      pend = pend.filter((x) => x.id !== p.id);
-      draw();
-    } catch (err) { set(err.message, 'bad'); }
-  }
+const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+const hit = (px, py) => { let best = null, bd = 14; for (const p of places) { const [x, y] = toPx(p.x, p.z); const d = Math.hypot(x - px, y - py); if (d < bd) { bd = d; best = p; } } return best; };
+let drag = null, movido = false;
+cv.addEventListener('pointerdown', (e) => {
+  cv.setPointerCapture(e.pointerId); const [px, py] = pos(e); movido = false;
+  if (ghost) { const [gx, gy] = toPx(ghost.x, ghost.z); if (Math.hypot(gx - px, gy - py) < 18) { drag = { t: 'g' }; return; } }
+  if (target?.k === 'exist') { const p = places.find((x) => x.id === target.id), pp = moved || p, [x, y] = toPx(pp.x, pp.z); if (Math.hypot(x - px, y - py) < 16) { drag = { t: 'e' }; return; } }
+  drag = { t: 'm', px, py, vx: view.x, vz: view.z };
 });
-$('#list').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) e.target.closest('.row').querySelector('[data-save]').click(); });
-$('#q').addEventListener('input', draw);
-$('#onlyAddr').addEventListener('change', draw);
-$('#build').addEventListener('click', async (e) => {
-  e.target.disabled = true;
-  e.target.textContent = 'Armando… (1-2 min)';
+cv.addEventListener('pointermove', (e) => {
+  if (!drag) return; const [px, py] = pos(e);
+  if (drag.t === 'g') { const m = toM(px, py); ghost = { x: m.x, z: m.z }; movido = true; draw(); return; }
+  if (drag.t === 'e') { const m = toM(px, py); moved = { id: target.id, x: m.x, z: m.z }; movido = true; draw(); return; }
+  if (Math.hypot(px - drag.px, py - drag.py) > 5) movido = true;
+  if (movido) { view.x = drag.vx - (px - drag.px) / view.s; view.z = drag.vz - (py - drag.py) / view.s; draw(); }
+});
+cv.addEventListener('pointerup', (e) => {
+  const d = drag; drag = null; if (!d) return;
+  if (d.t !== 'm') { ui(); return; }
+  if (movido) return; const [px, py] = pos(e), m = toM(px, py);
+  if (target && target.k !== 'exist') { ghost = { x: m.x, z: m.z }; ui(); draw(); return; }
+  const h = hit(px, py);
+  if (h) elegir({ k: 'exist', id: h.id }); else if (target?.k === 'exist') elegir(null);
+});
+const zoom = (f, cx = W / 2, cy = H / 2) => { const a = toM(cx, cy); view.s = Math.min(14, Math.max(0.05, view.s * f)); const b = toM(cx, cy); view.x += a.x - b.x; view.z += a.z - b.z; draw(); };
+cv.addEventListener('wheel', (e) => { e.preventDefault(); const [px, py] = pos(e); zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, px, py); }, { passive: false });
+$('#zin').onclick = () => zoom(1.3); $('#zout').onclick = () => zoom(1 / 1.3);
+addEventListener('resize', resize);
+$('#q').oninput = ui; $('#onlyAddr').onchange = ui;
+let maxSat = 17; try { maxSat = +localStorage.getItem('guia.maxsat') || 17; } catch {}
+$('#maxsat').value = String(maxSat);
+$('#maxsat').onchange = (e) => { maxSat = +e.target.value; try { localStorage.setItem('guia.maxsat', String(maxSat)); } catch {} tiles.clear(); draw(); };
+$('#bg').onchange = (e) => { bg = e.target.value; $('#credit').textContent = CREDIT[bg]; draw(); };
+$('#list').onclick = (e) => {
+  const li = e.target.closest('li[data-pend],li[data-ex]'); if (!li) return;
+  if (li.dataset.pend) elegir({ k: 'pend', p: pend.find((p) => p.id === li.dataset.pend) });
+  else { elegir({ k: 'exist', id: li.dataset.ex }); const p = places.find((x) => x.id === li.dataset.ex); if (p) irA(p.x, p.z, 1.6); }
+};
+$('#nEmpezar').onclick = () => { if (!$('#nNombre').value.trim()) { msg('Escribí primero el nombre.', 'bad'); return; } $('#nuevoBox').open = false; elegir({ k: 'nuevo' }); };
+$('#cancel').onclick = () => elegir(null);
+$('#skip').onclick = async () => {
+  const p = target.p; if (!confirm(`¿Sacar "${p.name}" de la lista? (no existe más o no va en la guía)`)) return;
+  try { await post('/api/descartar', { name: p.name }); pend = pend.filter((x) => x.id !== p.id); elegir(null); } catch (err) { msg(err.message, 'bad'); }
+};
+$('#del').onclick = async () => {
+  const p = places.find((x) => x.id === target.id); if (!p || !confirm(`¿Eliminar "${p.name}" de la guía?`)) return;
+  try { await post('/api/reubicar', { mover: [], eliminar: [{ id: p.id, name: p.name }] }); places = places.filter((x) => x.id !== p.id); elegir(null); msg('✔ Eliminado. Recargá la guía con Ctrl+F5.', 'ok'); } catch (err) { msg(err.message, 'bad'); }
+};
+$('#save').onclick = async () => {
+  $('#save').disabled = true; msg('Guardando…');
   try {
-    await post('/api/armar', {});
-    e.target.textContent = '✔ Listo: recargá el mapa (Ctrl+F5)';
-  } catch (err) {
-    e.target.textContent = 'Armar el mapa';
-    alert('No se pudo armar el mapa: ' + err.message);
-  }
+    if (target.k === 'exist') {
+      const p = places.find((x) => x.id === target.id), l = toLngLat(moved.x, moved.z);
+      await post('/api/reubicar', { mover: [{ id: p.id, name: p.name, lat: Math.round(l.lat * 1e6) / 1e6, lng: Math.round(l.lng * 1e6) / 1e6 }], eliminar: [] });
+      p.x = p.ox = moved.x; p.z = p.oz = moved.z; elegir(null); msg('✔ Guardado. Recargá la guía con Ctrl+F5.', 'ok'); return;
+    }
+    const l = toLngLat(ghost.x, ghost.z), spec = `${l.lat.toFixed(6)}, ${l.lng.toFixed(6)}`;
+    const nuevo = target.k === 'nuevo';
+    const datos = nuevo ? { name: $('#nNombre').value.trim(), type: $('#nTipo').value, address: $('#nDir').value.trim() } : { name: target.p.name, type: target.p.type, address: target.p.address };
+    await post('/api/ubicar', { ...datos, spec });
+    if (!nuevo) { hechos.add(target.p.id); }
+    else { $('#nNombre').value = ''; $('#nDir').value = ''; }
+    await cargarPlaces(); elegir(null); msg(`✔ Guardado (${spec}). Cuando termines, tocá «Armar el mapa».`, 'ok');
+  } catch (err) { msg('No se pudo guardar: ' + err.message, 'bad'); $('#save').disabled = false; }
+};
+$('#build').onclick = async (e) => {
+  e.target.disabled = true; e.target.textContent = 'Armando… (1-2 min)';
+  try { await post('/api/armar', {}); e.target.textContent = '✔ Listo: recargá la guía (Ctrl+F5)'; } catch (err) { e.target.textContent = 'Armar el mapa'; alert('No se pudo armar el mapa: ' + err.message); }
   e.target.disabled = false;
-});
+};
+addEventListener('keydown', (e) => { if (e.key === 'Escape') elegir(null); });
 load();
 </script>
 </body>

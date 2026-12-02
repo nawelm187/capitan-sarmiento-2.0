@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dibujar y borrar casas</title>
+<style>
+  :root { --bg: #eceae3; --card: #fff; --ink: #1f2933; --muted: #66707a; --line: #cfc9ba; --navy: #1b3a5c; --bad: #b3261e; --ok: #1f7a4d; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14181d; --card: #1d232a; --ink: #e8ecef; --muted: #98a2ab; --line: #2f3944; --navy: #8fb8e6; --bad: #ff8a80; --ok: #5fcf97; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; display: grid; grid-template-columns: 1fr 320px; }
+  @media (max-width: 760px) { body { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } }
+  #stage { position: relative; min-height: 0; overflow: hidden; }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+  aside { background: var(--card); border-left: 1px solid var(--line); padding: 12px; overflow: auto; max-height: 100vh; }
+  h1 { font-size: 18px; margin: 0 0 6px; }
+  p, li { font-size: 13px; color: var(--muted); }
+  button { font: inherit; padding: 8px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  button.main { background: var(--navy); color: #fff; border-color: var(--navy); }
+  @media (prefers-color-scheme: dark) { button.main { color: #0d1620; } }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .zoom { position: absolute; right: 10px; bottom: 10px; display: grid; gap: 6px; }
+  .zoom button { width: 40px; height: 40px; font-size: 22px; padding: 0; }
+  #hint { position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,.92); color: #1f2933; padding: 6px 10px; border-radius: 8px; font-size: 13px; max-width: 70%; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  ul { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+  li.b { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; display: flex; gap: 6px; align-items: center; cursor: pointer; color: var(--ink); }
+  li.b.sel { outline: 2px solid var(--navy); }
+  li.b i { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+  li.b span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  input[type=text] { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; }
+  .chk { display: block; font-size: 13px; margin: 6px 0; } .chk small { color: var(--muted); }
+  select { font: inherit; padding: 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  #credit { position: absolute; left: 6px; bottom: 4px; font-size: 10px; color: #222; background: rgba(255,255,255,.75); padding: 1px 5px; border-radius: 4px; }
+  .tag { font-size: 11px; border-radius: 999px; padding: 1px 7px; margin-left: 4px; background: rgba(31,122,77,.18); color: var(--ok); } .tag.del { background: rgba(179,38,30,.15); color: var(--bad); }
+  li.b.gone span { text-decoration: line-through; opacity: .6; }
+  .modos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; } .modos button { text-align: left; padding: 8px 10px; } .modos button[aria-pressed=true] { background: var(--acc, #1e5fa0); color: #fff; border-color: transparent; }
+  .ayuda { font-size: 13px; opacity: .85; margin: 6px 0; }
+  #state { font-size: 12px; min-height: 1.2em; } .ok { color: var(--ok); } .bad { color: var(--bad); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" aria-label="Mapa para dibujar casas"></canvas>
+  <div id="hint">Cargando…</div>
+  <div id="credit"></div>
+  <div class="zoom"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button></div>
+</div>
+<aside>
+  <h1>Dibujar y borrar casas</h1>
+  <p id="off" class="bad" hidden>Esta página solo funciona abierta desde <b>npm run serve</b> en tu PC: http://localhost:8080/casas</p>
+  <p>Con el fondo <b>Satélite</b> ves los techos reales. Elegí qué querés hacer:</p>
+  <div class="modos" id="modos">
+    <button data-m="mover" aria-pressed="true">✋ Moverme por el mapa</button>
+    <button data-m="sello">📍 Casa de 1 toque<br><small>queda alineada a la calle</small></button>
+    <button data-m="ajustar">↔ Ajustar una casa<br><small>mover, estirar y girar</small></button>
+    <button data-m="rect">▭ Casa rectangular<br><small>3 toques: un lado y el ancho</small></button>
+    <button data-m="libre">⬠ Casa de forma libre<br><small>toques en cada esquina</small></button>
+    <button data-m="unir">🔗 Unir casas<br><small>tocá las partes de UNA misma casa</small></button>
+    <button data-m="borrar">🗑 Borrar una casa<br><small>toque sobre la casa</small></button>
+  </div>
+  <p class="ayuda" id="ayuda"></p>
+  <div class="row"><label>Frente (m) <input type="number" id="frente" value="10" min="3" max="60" step="0.5" style="width:70px"></label><label>Fondo (m) <input type="number" id="fondo" value="12" min="3" max="60" step="0.5" style="width:70px"></label></div>
+  <label class="chk"><input type="checkbox" id="iman" checked> Imán: pegar a las esquinas y paredes de las casas vecinas</label>
+  <div id="unibox" hidden><p id="unitxt"></p><div class="row"><button class="main" id="unirYa" disabled>Unir en una sola casa</button><button id="unirNo">Soltar elección</button></div></div>
+  <div id="selbox" hidden><p><b>Casa elegida</b> (arrastrá un punto cuadrado para estirarla; el centro para moverla)</p>
+    <div class="row"><button id="g90">Girar 90°</button><button id="gm">⟲ 1°</button><button id="gp">⟳ 1°</button><button id="gm5">⟲ 5°</button><button id="gp5">⟳ 5°</button></div>
+    <div class="row"><button id="dup">Copiar casa</button><button id="selDel">Quitar esta casa</button></div></div>
+  <label>Altura de la casa que dibujes: <select id="alto"><option value="3.5">Casa baja (1 piso)</option><option value="6.5">2 pisos</option><option value="9.5">3 pisos o más</option><option value="6">Galpón o comercio</option></select></label>
+  <div class="row"><button class="main" id="save" disabled>Guardar cambios</button><button id="undo" disabled>Deshacer último</button></div>
+  <div id="state"></div>
+  <div class="row"><label>Fondo: <select id="bg"><option value="sat">Satélite</option><option value="osm">Calles (OpenStreetMap)</option><option value="none">Solo dibujo</option></select></label><label>Detalle del satélite: <select id="maxsat"><option value="17">Normal</option><option value="18">Alto</option><option value="19">Máximo</option></select></label></div>
+  <p class="ayuda">Si al acercarte el satélite dice «Map data not yet available», bajá el detalle a «Normal».</p>
+  <ul id="list"></ul>
+</aside>
+<script type="module">
+import { setCenter, toLocal, toLngLat } from '/js/geo.js';
+import { unir } from '/tools/union2d.mjs';
+const $ = (s) => document.querySelector(s);
+const cv = $('#cv'); const ctx = cv.getContext('2d');
+let meta, blds = [];           // { pts:[{x,z}], ring:[[lng,lat]], mid, special, x,z (centro) }
+const nuevos = [];             // casas nuevas sin guardar: { pts, h }
+const borrar = new Map();      // índice de edificio -> punto [lng,lat] donde tocaste
+const quitar = new Set();      // ids de casas tuyas ya guardadas que querés quitar
+const pila = [];               // para deshacer: { t:'nuevo' } | { t:'borrar', i } | { t:'quitar', id }
+const uSel = [];               // modo unir: { k:'b'|'n', i, pt:[lng,lat] }
+let maxSat = 17; try { maxSat = +localStorage.getItem('guia.maxsat') || 17; } catch {}
+let modo = 'mover', tmp = [], mouse = null, dirty = false, sel = -1;
+const vias = [];
+const view = { s: 0.35, x: 0, z: 0 };
+let dpr = 1, W = 0, H = 0, bg = 'sat';
+const toPx = (x, z) => [(x - view.x) * view.s + W / 2, (z - view.z) * view.s + H / 2];
+const toM = (px, py) => ({ x: (px - W / 2) / view.s + view.x, z: (py - H / 2) / view.s + view.z });
+const AYUDA = {
+  sello: 'Tocá el centro del techo: se pone una casa del tamaño de «Frente» y «Fondo», alineada a la calle más cercana. Después la ajustás.',
+  ajustar: 'Tocá una casa tuya (amarilla o verde) para elegirla. Arrastrá una esquina para estirarla, el centro para moverla; abajo la girás.',
+  mover: 'Arrastrá el mapa para moverte; rueda o + − para acercar. Acercate bien a las manzanas que quieras corregir.',
+  rect: 'Tocá una esquina, tocá la otra esquina del MISMO lado (el frente), y por último tocá hacia dónde se extiende la casa (el fondo). Esc cancela.',
+  libre: 'Tocá cada esquina de la casa. Para terminar, tocá la primera esquina de nuevo (o Enter). Retroceso borra la última esquina. Esc cancela.',
+  unir: 'Tocá cada parte de la misma casa (se marcan en celeste). Después apretá «Unir en una sola casa». Si queda mal, «Deshacer último».',
+  borrar: 'Tocá una casa para marcarla en rojo (se va a borrar al guardar). Tocala de nuevo para dejarla. Los edificios importantes no se pueden borrar acá.',
+};
+function cambios() { return nuevos.length + borrar.size + quitar.size; }
+function ui() {
+  dirty = cambios() > 0; $('#save').disabled = !dirty; $('#undo').disabled = !pila.length && !tmp.length;
+  $('#state').textContent = dirty ? `${nuevos.length} para agregar, ${borrar.size + quitar.size} para borrar. Sin guardar.` : ''; $('#state').className = dirty ? 'bad' : '';
+  $('#ayuda').textContent = AYUDA[modo];
+  document.querySelectorAll('#modos button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === modo)));
+  cv.style.cursor = modo === 'mover' ? 'grab' : 'crosshair';
+  $('#hint').textContent = AYUDA[modo];
+  $('#unibox').hidden = modo !== 'unir';
+  $('#unitxt').textContent = uSel.length ? `${uSel.length} parte(s) elegida(s).` : 'Todavía no elegiste ninguna parte.';
+  $('#unirYa').disabled = uSel.length < 2;
+}
+function resize() { dpr = Math.min(devicePixelRatio || 1, 2); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; draw(); }
+function trazar(pts) { ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = toPx(p.x, p.z); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); }
+function rectDe(a, b, c) { // lado a-b + ancho hacia c
+  const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l;
+  const w = (c.x - a.x) * nx + (c.z - a.z) * nz;
+  return [a, b, { x: b.x + nx * w, z: b.z + nz * w }, { x: a.x + nx * w, z: a.z + nz * w }];
+}
+const cen = (pts) => ({ x: pts.reduce((a, p) => a + p.x, 0) / pts.length, z: pts.reduce((a, p) => a + p.z, 0) / pts.length });
+/** Imán: esquina o pared de una casa cercana (a menos de ~10 píxeles). */
+function imantar(m) {
+  if (!$('#iman').checked) return m;
+  const r = 10 / view.s, rr = 7 / view.s;
+  let mejor = null, md = r;
+  const lista = [...blds.filter((b) => Math.abs(b.x - m.x) < 60 && Math.abs(b.z - m.z) < 60).map((b) => b.pts), ...nuevos.filter((n, i) => !(drag && drag.i === i)).map((n) => n.pts)];
+  for (const pts of lista) for (const p of pts) { const d = Math.hypot(p.x - m.x, p.z - m.z); if (d < md) { md = d; mejor = p; } }
+  if (mejor) return { x: mejor.x, z: mejor.z };
+  let me = null; md = rr;
+  for (const pts of lista) for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((m.x - a.x) * dx + (m.z - a.z) * dz) / l2)), q = { x: a.x + dx * t, z: a.z + dz * t }, d = Math.hypot(q.x - m.x, q.z - m.z);
+    if (d < md) { md = d; me = q; }
+  }
+  return me || m;
+}
+function anguloCalle(m) {
+  let best = 0, bd = Infinity;
+  for (const pl of vias) for (let i = 1; i < pl.length; i++) {
+    const a = pl[i - 1], b = pl[i], dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((m.x - a.x) * dx + (m.z - a.z) * dz) / l2)), d = Math.hypot(a.x + dx * t - m.x, a.z + dz * t - m.z);
+    if (d < bd) { bd = d; best = Math.atan2(dz, dx); }
+  }
+  return best;
+}
+function rectCentro(c, ang, w, h) {
+  const u = { x: Math.cos(ang), z: Math.sin(ang) }, v = { x: -u.z, z: u.x };
+  const k = (a, b) => ({ x: c.x + u.x * a + v.x * b, z: c.z + u.z * a + v.z * b });
+  return [k(-w / 2, -h / 2), k(w / 2, -h / 2), k(w / 2, h / 2), k(-w / 2, h / 2)];
+}
+function girar(grados) {
+  const n = nuevos[sel]; if (!n) return; const c = cen(n.pts), a = (grados * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a);
+  n.pts = n.pts.map((p) => ({ x: c.x + (p.x - c.x) * co - (p.z - c.z) * si, z: c.z + (p.x - c.x) * si + (p.z - c.z) * co })); draw();
+}
+function elegir(i) { sel = i; $('#selbox').hidden = !(i >= 0 && nuevos[i]); draw(); }
+function nuevaCasa(pts, rect) { nuevos.push({ pts, h: +$('#alto').value, rect }); pila.push({ t: 'nuevo' }); elegir(nuevos.length - 1); }
+function casaEn(m) { for (let i = nuevos.length - 1; i >= 0; i--) if (adentro(m.x, m.z, nuevos[i].pts)) return i; return -1; }
+function convertir(m) { // casa tuya ya guardada → editable (se reemplaza al guardar)
+  for (let i = blds.length - 1; i >= 0; i--) { const b = blds[i]; if (b.mid && !quitar.has(b.mid) && adentro(m.x, m.z, b.pts)) {
+    quitar.add(b.mid); nuevos.push({ pts: b.pts.slice(0, -1).map((p) => ({ x: p.x, z: p.z })), h: b.h || 4, rect: b.pts.length === 5 }); pila.push({ t: 'conv', id: b.mid }); elegir(nuevos.length - 1); return true; } }
+  return false;
+}
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#dfe3cf'; ctx.fillRect(0, 0, W, H);
+  drawTiles();
+  const x0 = view.x - W / 2 / view.s - 40, x1 = view.x + W / 2 / view.s + 40, z0 = view.z - H / 2 / view.s - 40, z1 = view.z + H / 2 / view.s + 40;
+  ctx.lineWidth = 1.2;
+  blds.forEach((b, i) => {
+    if (b.x < x0 || b.x > x1 || b.z < z0 || b.z > z1) return;
+    const del = borrar.has(i) || (b.mid && quitar.has(b.mid));
+    trazar(b.pts);
+    ctx.fillStyle = del ? 'rgba(220,40,40,.55)' : b.mid ? 'rgba(60,200,110,.35)' : b.special ? 'rgba(80,140,255,.30)' : 'rgba(255,255,255,.10)';
+    ctx.strokeStyle = del ? '#ff3b30' : b.mid ? '#3ddc84' : bg === 'sat' ? 'rgba(255,255,255,.8)' : 'rgba(80,70,60,.75)';
+    ctx.fill(); ctx.stroke();
+  });
+  for (const u of uSel) { const pts = u.k === 'b' ? blds[u.i]?.pts : nuevos[u.i]?.pts; if (!pts) continue; trazar(pts); ctx.fillStyle = 'rgba(0,200,255,.45)'; ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 3; ctx.fill(); ctx.stroke(); ctx.lineWidth = 1.2; }
+  for (const n of nuevos) { trazar(n.pts); ctx.fillStyle = 'rgba(255,235,59,.4)'; ctx.strokeStyle = '#ffeb3b'; ctx.lineWidth = 2.5; ctx.fill(); ctx.stroke(); ctx.lineWidth = 1.2; }
+  if (sel >= 0 && nuevos[sel]) {
+    const n = nuevos[sel]; trazar(n.pts); ctx.strokeStyle = '#ff9800'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.lineWidth = 1.2;
+    for (const p of n.pts) { const [x, y] = toPx(p.x, p.z); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#ff9800'; ctx.lineWidth = 2.5; ctx.fillRect(x - 6, y - 6, 12, 12); ctx.strokeRect(x - 6, y - 6, 12, 12); }
+    const c = cen(n.pts), [cx, cy] = toPx(c.x, c.z); ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.fillStyle = '#ff9800'; ctx.fill(); ctx.lineWidth = 1.2;
+  }
+  if (tmp.length) {
+    let pts = tmp;
+    if (modo === 'rect' && tmp.length === 2 && mouse) pts = rectDe(tmp[0], tmp[1], mouse);
+    ctx.strokeStyle = '#ffeb3b'; ctx.lineWidth = 2.5; ctx.fillStyle = 'rgba(255,235,59,.25)';
+    ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = toPx(p.x, p.z); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    if (modo === 'libre' && mouse) { const [mx, my] = toPx(mouse.x, mouse.z); ctx.lineTo(mx, my); }
+    if (pts.length > 2 && modo === 'rect') { ctx.closePath(); ctx.fill(); }
+    ctx.stroke();
+    for (const p of tmp) { const [x, y] = toPx(p.x, p.z); ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = '#ffeb3b'; ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.stroke(); }
+  }
+}
+const TILE = { osm: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, sat: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}` };
+const CREDIT = { osm: '© OpenStreetMap', sat: 'Imagen: Esri, Maxar, Earthstar Geographics', none: '' };
+const tiles = new Map(); let tileOk = 0, tileBad = 0, redrawQueued = false;
+const n2lng = (x, z) => (x / 2 ** z) * 360 - 180;
+const n2lat = (y, z) => (180 / Math.PI) * Math.atan(Math.sinh(Math.PI - (2 * Math.PI * y) / 2 ** z));
+const lng2x = (lng, z) => Math.floor(((lng + 180) / 360) * 2 ** z);
+const lat2y = (lat, z) => { const r = (lat * Math.PI) / 180; return Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z); };
+function drawTiles() {
+  if (bg === 'none' || !meta) return;
+  let z = Math.max(12, Math.min(bg === 'sat' ? maxSat : 19, Math.round(Math.log2(129500 * view.s))));
+  const a = toLngLat(...Object.values(toM(0, 0))), b = toLngLat(...Object.values(toM(W, H)));
+  let x0, x1, y0, y1;
+  for (;;) { x0 = lng2x(a.lng, z); x1 = lng2x(b.lng, z); y0 = lat2y(a.lat, z); y1 = lat2y(b.lat, z); if ((x1 - x0 + 1) * (y1 - y0 + 1) <= 70 || z <= 10) break; z--; }
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+    const key = `${bg}/${z}/${x}/${y}`;
+    let t = tiles.get(key);
+    if (!t) {
+      t = { img: new Image(), ok: false };
+      t.img.onload = () => { t.ok = true; tileOk++; if (!redrawQueued) { redrawQueued = true; requestAnimationFrame(() => { redrawQueued = false; draw(); }); } };
+      t.img.onerror = () => { tileBad++; if (tileBad > 4 && !tileOk) $('#hint').textContent = 'No se pudo bajar el fondo del mapa (¿sin internet?). Elegí «Solo dibujo».'; };
+      t.img.src = TILE[bg](z, x, y);
+      tiles.set(key, t);
+    }
+    if (!t.ok) continue;
+    const p1 = toLocal(n2lng(x, z), n2lat(y, z)), p2 = toLocal(n2lng(x + 1, z), n2lat(y + 1, z));
+    const [ax, ay] = toPx(p1.x, p1.z), [bx, by] = toPx(p2.x, p2.z);
+    ctx.drawImage(t.img, ax, ay, bx - ax + 0.7, by - ay + 0.7);
+  }
+}
+
+
+async function load() {
+  try {
+    const [m, gj] = await Promise.all([fetch('/data/meta.json').then((r) => r.json()), fetch('/data/sarmiento-osm.geojson').then((r) => r.json())]);
+    meta = m; setCenter(m.center);
+    for (const f of gj.features || []) {
+      if (f.properties?.kind === 'road' && f.geometry?.type === 'LineString') vias.push(f.geometry.coordinates.map(([lng, lat]) => toLocal(lng, lat)));
+      if (f.properties?.kind !== 'building') continue;
+      const g = f.geometry; const ring = g.type === 'Polygon' ? g.coordinates[0] : g.type === 'MultiPolygon' ? g.coordinates[0]?.[0] : null;
+      if (!ring || ring.length < 4) continue;
+      const pts = ring.map(([lng, lat]) => toLocal(lng, lat));
+      blds.push({ h: Number(f.properties.h) || 4, pts, ring, mid: f.properties.mid || null, special: Boolean(f.properties.special), x: pts.reduce((a, p) => a + p.x, 0) / pts.length, z: pts.reduce((a, p) => a + p.z, 0) / pts.length });
+    }
+    resize(); view.s = 1.4; view.x = 0; view.z = 0;
+    $('#list').innerHTML = `<li>${blds.length.toLocaleString('es-AR')} edificios en el mapa.</li>`;
+    ui(); draw(); $('#credit').textContent = CREDIT[bg];
+  } catch { $('#off').hidden = false; $('#hint').textContent = ''; }
+}
+const adentro = (x, z, pts) => { let d = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) if (pts[i].z > z !== pts[j].z > z && x < ((pts[j].x - pts[i].x) * (z - pts[i].z)) / (pts[j].z - pts[i].z) + pts[i].x) d = !d; return d; };
+function tocar(m0, px, py) {
+  let m = m0;
+  if (modo === 'sello') { nuevaCasa(rectCentro(m, anguloCalle(m), +$('#frente').value || 10, +$('#fondo').value || 12), true); ui(); draw(); return; }
+  if (modo === 'ajustar') { const i = casaEn(m); if (i >= 0) elegir(i); else if (!convertir(m)) elegir(-1); ui(); draw(); return; }
+  if (modo === 'unir') {
+    let ref = null; const ni = casaEn(m);
+    if (ni >= 0) ref = { k: 'n', i: ni };
+    else { for (let i = blds.length - 1; i >= 0; i--) if (adentro(m.x, m.z, blds[i].pts) && !(borrar.has(i) || (blds[i].mid && quitar.has(blds[i].mid)))) { ref = { k: 'b', i }; break; } }
+    if (!ref) return;
+    if (ref.k === 'b' && blds[ref.i].special) { $('#hint').textContent = 'Ese es un edificio importante: no se une desde acá.'; return; }
+    const ya = uSel.findIndex((u) => u.k === ref.k && u.i === ref.i);
+    if (ya >= 0) uSel.splice(ya, 1); else { const ll = toLngLat(m.x, m.z); uSel.push({ ...ref, pt: [ll.lng, ll.lat] }); }
+    ui(); draw(); return;
+  }
+  if (modo === 'rect') {
+    m = imantar(m); tmp.push(m);
+    if (tmp.length === 3) { nuevaCasa(rectDe(tmp[0], tmp[1], tmp[2]), true); tmp = []; }
+  } else if (modo === 'libre') {
+    if (tmp.length >= 3) { const [fx, fy] = toPx(tmp[0].x, tmp[0].z); if (Math.hypot(fx - px, fy - py) < 14) return cerrar(); }
+    tmp.push(imantar(m));
+  } else if (modo === 'borrar') {
+    let idx = -1;
+    for (let i = blds.length - 1; i >= 0; i--) if (adentro(m.x, m.z, blds[i].pts)) { idx = i; break; }
+    if (idx < 0) return;
+    const b = blds[idx];
+    if (b.special) { $('#hint').textContent = 'Ese es un edificio importante (iglesia, municipalidad…): no se borra desde acá.'; return; }
+    if (b.mid) { if (quitar.has(b.mid)) quitar.delete(b.mid); else { quitar.add(b.mid); pila.push({ t: 'quitar', id: b.mid }); } }
+    else if (borrar.has(idx)) borrar.delete(idx);
+    else { const ll = toLngLat(m.x, m.z); borrar.set(idx, [ll.lng, ll.lat]); pila.push({ t: 'borrar', i: idx }); }
+  }
+  ui(); draw();
+}
+function cerrar() { if (tmp.length >= 3) nuevaCasa(tmp, false); tmp = []; ui(); draw(); }
+let drag = null, movido = false;
+const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+function agarrar(px, py) { // ¿tocó una esquina o el centro de la casa elegida? (gana el punto más cercano)
+  const n = nuevos[sel]; if (!n) return null;
+  let mejor = null, md = 15;
+  n.pts.forEach((p, k) => { const [x, y] = toPx(p.x, p.z), d = Math.hypot(x - px, y - py); if (d < md) { md = d; mejor = { tipo: 'v', k }; } });
+  const c = cen(n.pts), [cx, cy] = toPx(c.x, c.z), dc = Math.hypot(cx - px, cy - py);
+  if (dc < md + 0.01 && dc < 15) { mejor = { tipo: 'c', ult: toM(px, py) }; }
+  else if (!mejor) { const m = toM(px, py); if (adentro(m.x, m.z, n.pts)) mejor = { tipo: 'c', ult: m }; }
+  return mejor;
+}
+cv.addEventListener('pointerdown', (e) => {
+  cv.setPointerCapture(e.pointerId); const [px, py] = pos(e); movido = false;
+  const g = (modo === 'ajustar' || modo === 'sello') && sel >= 0 ? agarrar(px, py) : null;
+  if (g) { const n = nuevos[sel]; drag = { i: sel, ...g, base: n.pts.map((p) => ({ ...p })) }; return; }
+  drag = { px, py, vx: view.x, vz: view.z };
+});
+cv.addEventListener('pointermove', (e) => {
+  const [px, py] = pos(e); mouse = toM(px, py);
+  if (drag?.tipo) {
+    const n = nuevos[drag.i]; movido = true;
+    if (drag.tipo === 'c') { const dx = mouse.x - drag.ult.x, dz = mouse.z - drag.ult.z; drag.ult = mouse; n.pts = n.pts.map((p) => ({ x: p.x + dx, z: p.z + dz })); }
+    else {
+      const m = imantar(mouse), k = drag.k;
+      if (n.rect && n.pts.length === 4) { // rectángulo: la esquina opuesta queda fija y se mantiene recto
+        const b = drag.base, U = { x: b[1].x - b[0].x, z: b[1].z - b[0].z }, V = { x: b[3].x - b[0].x, z: b[3].z - b[0].z };
+        const lu = Math.hypot(U.x, U.z) || 1, lv = Math.hypot(V.x, V.z) || 1, u = { x: U.x / lu, z: U.z / lu }, v = { x: V.x / lv, z: V.z / lv };
+        const cu = [0, 1, 1, 0], cv2 = [0, 0, 1, 1], o = (k + 2) % 4, O = b[o];
+        const a = (m.x - O.x) * u.x + (m.z - O.z) * u.z, bb = (m.x - O.x) * v.x + (m.z - O.z) * v.z;
+        n.pts = [0, 1, 2, 3].map((q) => ({ x: O.x + (cu[q] !== cu[o] ? a * u.x : 0) + (cv2[q] !== cv2[o] ? bb * v.x : 0), z: O.z + (cu[q] !== cu[o] ? a * u.z : 0) + (cv2[q] !== cv2[o] ? bb * v.z : 0) }));
+        n.pts[k] = { x: O.x + a * u.x + bb * v.x, z: O.z + a * u.z + bb * v.z };
+      } else n.pts[k] = { x: m.x, z: m.z };
+    }
+    draw(); return;
+  }
+  if (drag) { if (Math.hypot(px - drag.px, py - drag.py) > 5) movido = true; if (movido) { view.x = drag.vx - (px - drag.px) / view.s; view.z = drag.vz - (py - drag.py) / view.s; } }
+  if (movido || tmp.length) draw();
+});
+cv.addEventListener('pointerup', (e) => {
+  const d = drag; drag = null; if (!d) return;
+  if (d.tipo) { if (movido) { ui(); draw(); } else if (d.tipo === 'c') { const [px, py] = pos(e); tocar(toM(px, py), px, py); } return; }
+  if (movido) return; const [px, py] = pos(e); if (modo !== 'mover') tocar(toM(px, py), px, py);
+});
+const zoom = (f, cx = W / 2, cy = H / 2) => { const a = toM(cx, cy); view.s = Math.min(14, Math.max(0.1, view.s * f)); const b = toM(cx, cy); view.x += a.x - b.x; view.z += a.z - b.z; draw(); };
+cv.addEventListener('wheel', (e) => { e.preventDefault(); const [px, py] = pos(e); zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, px, py); }, { passive: false });
+$('#zin').onclick = () => zoom(1.3); $('#zout').onclick = () => zoom(1 / 1.3);
+addEventListener('resize', resize);
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { tmp = []; ui(); draw(); }
+  else if (e.key === 'Enter' && modo === 'libre') cerrar();
+  else if ((e.key === 'Delete' || e.key === 'Supr') && sel >= 0) quitarSel();
+  else if (e.key === 'Backspace' && tmp.length) { tmp.pop(); ui(); draw(); e.preventDefault(); }
+});
+$('#modos').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; modo = b.dataset.m; tmp = []; uSel.length = 0; if (modo !== 'ajustar' && modo !== 'sello') elegir(-1); ui(); draw(); };
+function quitarSel() { if (sel < 0 || !nuevos[sel]) return; nuevos.splice(sel, 1); pila.length = 0; elegir(-1); ui(); draw(); }
+$('#selDel').onclick = quitarSel;
+$('#dup').onclick = () => { const n = nuevos[sel]; if (!n) return; nuevos.push({ ...n, pts: n.pts.map((p) => ({ x: p.x + 6, z: p.z + 6 })) }); pila.push({ t: 'nuevo' }); elegir(nuevos.length - 1); ui(); };
+$('#g90').onclick = () => girar(90); $('#gm').onclick = () => girar(-1); $('#gp').onclick = () => girar(1); $('#gm5').onclick = () => girar(-5); $('#gp5').onclick = () => girar(5);
+const instantanea = () => JSON.stringify({ n: nuevos, b: [...borrar], q: [...quitar] });
+function restaurar(t) { const o = JSON.parse(t); nuevos.length = 0; nuevos.push(...o.n); borrar.clear(); o.b.forEach(([k, v]) => borrar.set(k, v)); quitar.clear(); o.q.forEach((q) => quitar.add(q)); }
+$('#unirNo').onclick = () => { uSel.length = 0; ui(); draw(); };
+$('#unirYa').onclick = () => {
+  if (uSel.length < 2) return;
+  const snap = instantanea();
+  const polys = uSel.map((u) => (u.k === 'b' ? blds[u.i].pts.slice(0, -1) : nuevos[u.i].pts).map((p) => ({ x: p.x, z: p.z })));
+  const alto = Math.max(...uSel.map((u) => (u.k === 'b' ? blds[u.i].h : nuevos[u.i].h) || 4));
+  const r = unir(polys);
+  const quitarN = uSel.filter((u) => u.k === 'n').map((u) => u.i).sort((a, b) => b - a);
+  for (const u of uSel) if (u.k === 'b') { const b = blds[u.i]; if (b.mid) quitar.add(b.mid); else borrar.set(u.i, u.pt); }
+  for (const i of quitarN) nuevos.splice(i, 1);
+  nuevos.push({ pts: r.pts, h: alto, rect: false }); pila.push({ t: 'unir', snap });
+  uSel.length = 0; elegir(-1);
+  $('#hint').textContent = r.exacto ? 'Listo: quedó una sola casa (amarilla). Podés ajustarla con «Ajustar una casa».' : 'Las partes no se tocaban del todo: se rellenó el contorno completo. Si sobra espacio, deshacé y dibujala a mano.';
+  ui(); draw();
+};
+$('#maxsat').value = String(maxSat);
+$('#maxsat').onchange = (e) => { maxSat = +e.target.value; try { localStorage.setItem('guia.maxsat', String(maxSat)); } catch {} tiles.clear(); draw(); };
+$('#bg').onchange = (e) => { bg = e.target.value; $('#credit').textContent = CREDIT[bg]; draw(); };
+$('#undo').onclick = () => {
+  if (tmp.length) { tmp.pop(); } else {
+    const u = pila.pop(); if (!u) return;
+    if (u.t === 'unir') { restaurar(u.snap); elegir(-1); ui(); draw(); return; }
+    if (u.t === 'nuevo') { nuevos.pop(); elegir(-1); } else if (u.t === 'conv') { nuevos.pop(); quitar.delete(u.id); elegir(-1); } else if (u.t === 'borrar') borrar.delete(u.i); else quitar.delete(u.id);
+  }
+  ui(); draw();
+};
+$('#save').onclick = async () => {
+  if (borrar.size + quitar.size && !confirm(`¿Borrar ${borrar.size + quitar.size} casa(s) del mapa?`)) return;
+  $('#save').disabled = true; $('#state').textContent = 'Guardando…'; $('#state').className = '';
+  try {
+    const agregar = nuevos.map((n) => ({ h: n.h, ring: n.pts.map((p) => { const l = toLngLat(p.x, p.z); return [l.lng, l.lat]; }) }));
+    const r = await fetch('/api/casas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ agregar, borrar: [...borrar.values()], quitar: [...quitar] }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error);
+    $('#state').textContent = `✔ Guardado (${agregar.length} nueva(s), ${borrar.size + quitar.size} borrada(s)). Recargá esta página para seguir y la guía con Ctrl+F5.`; $('#state').className = 'ok';
+    nuevos.length = 0; borrar.clear(); quitar.clear(); pila.length = 0; dirty = false; $('#undo').disabled = true;
+    setTimeout(() => location.reload(), 1800);
+  } catch (err) { $('#state').textContent = 'No se pudo guardar: ' + err.message; $('#state').className = 'bad'; $('#save').disabled = false; }
+};
+addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+load();
+</script>
+</body>
+</html>

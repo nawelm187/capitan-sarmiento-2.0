@@ -1,7 +1,7 @@
 // Service worker: la guía carga más rápido en las visitas siguientes y queda disponible sin conexión.
 // `VERSION` lo actualiza `npm run bump` (tools/bump-version.mjs); no lo cambies a mano.
 // IMPORTANTE: cada vez que cambies archivos de data/ o del código, corré `npm run bump -- patch`.
-const VERSION = '1.33.1';
+const VERSION = '1.41.0';
 const CORE = `sarmiento-core-${VERSION}`; // código y estáticos de esta versión
 const DATA = `sarmiento-data-${VERSION}`; // data/*.json de esta versión (la URL lleva ?v=VERSION)
 const RUNTIME = 'sarmiento-runtime-v1'; // three.js y tipografías (CDN)
@@ -11,8 +11,8 @@ const CORE_FILES = [
   'index.html',
   'manifest.webmanifest',
   'css/style.css',
-  'js/main.js', 'js/bus.js', 'js/atmosphere.js', 'js/buildings.js', 'js/sky-model.js', 'js/sun.js', 'js/weather.js', 'js/casas-destacadas.js', 'js/config.js', 'js/geo.js', 'js/icons.js',
-  'js/barrios.js', 'js/labels.js', 'js/layers.js', 'js/prefs.js', 'js/streets.js', 'js/voz.js', 'js/avisos.js', 'js/streetlabels.js', 'js/map2d.js', 'js/comercio.js', 'js/perdidos.js', 'js/midia.js', 'js/anim.js', 'js/visitas.js', 'js/panorama.js', 'js/favoritos.js', 'js/temporada.js', 'js/finde.js', 'js/clima.js', 'js/escuchar.js', 'js/comandos.js', 'js/manoslibres.js', 'js/calendario.js', 'js/reporte.js', 'js/llegando.js', 'js/historia.js', 'js/oficios.js', 'js/rural.js', 'js/calzar.js', 'js/i18n.js', 'js/opiniones.js', 'js/buscador.js', 'js/intro.js', 'js/instalar.js', 'js/qr.js', 'js/main2d.js', 'js/entry.js', 'js/cerca.js', 'js/hours.js', 'js/landmarks.js', 'js/life.js', 'js/mascotas.js', 'js/nav.js', 'js/route.js', 'js/roads.js', 'js/routing.js', 'js/kinds.js', 'js/road-mesh.js',
+  'js/main.js', 'js/bus.js', 'js/atmosphere.js', 'js/buildings.js', 'js/sky-model.js', 'js/sun.js', 'js/weather.js', 'js/casas-destacadas.js', 'js/config.js', 'js/geo.js', 'js/icons.js', 'js/iconos.js',
+  'js/barrios.js', 'js/labels.js', 'js/layers.js', 'js/prefs.js', 'js/streets.js', 'js/voz.js', 'js/avisos.js', 'js/streetlabels.js', 'js/map2d.js', 'js/comercio.js', 'js/perdidos.js', 'js/midia.js', 'js/anim.js', 'js/visitas.js', 'js/panorama.js', 'js/favoritos.js', 'js/temporada.js', 'js/finde.js', 'js/clima.js', 'js/escuchar.js', 'js/comandos.js', 'js/manoslibres.js', 'js/calendario.js', 'js/reporte.js', 'js/llegando.js', 'js/historia.js', 'js/oficios.js', 'js/rural.js', 'js/calzar.js', 'js/i18n.js', 'js/opiniones.js', 'js/buscador.js', 'js/intro.js', 'js/instalar.js', 'js/qr.js', 'js/main2d.js', 'js/entry.js', 'js/cerca.js', 'js/hours.js', 'js/landmarks.js', 'js/life.js', 'js/mascotas.js', 'js/nav.js', 'js/materiales.js', 'js/transporte.js', 'js/guiar.js', 'js/guiar-lib.js', 'js/route.js', 'js/roads.js', 'js/routing.js', 'js/kinds.js', 'js/road-mesh.js',
   'js/scene-utils.js', 'js/ui.js', 'js/util.js', 'js/wide.js', 'js/world.js',
   'js/partido-layer.js',
   'js/poi-config.js',

@@ -152,7 +152,7 @@ const lng2x = (lng, z) => Math.floor(((lng + 180) / 360) * 2 ** z);
 const lat2y = (lat, z) => { const r = (lat * Math.PI) / 180; return Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z); };
 function drawTiles() {
   if (bg === 'none' || !meta) return false;
-  let z = Math.max(12, Math.min(bg === 'sat' ? 18 : 19, Math.round(Math.log2(129500 * view.s))));
+  let z = Math.max(12, Math.min(bg === 'sat' ? 17 : 19, Math.round(Math.log2(129500 * view.s))));
   const a = toLngLat(...Object.values(toM(0, 0))), b = toLngLat(...Object.values(toM(W, H)));
   let x0, x1, y0, y1;
   for (;;) {

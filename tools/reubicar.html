@@ -52,7 +52,7 @@
   <p><b>Cómo se usa:</b> buscá el lugar en la lista (o tocalo en el mapa), <b>arrastrá el punto</b> hasta donde realmente está y tocá <b>Guardar</b>. Con el fondo <b>Satélite</b> ves el techo real. Si no existe más, tocá <b>Eliminar</b>.</p>
   <div class="row"><button class="main" id="save" disabled>Guardar cambios</button><button id="undoAll" disabled>Descartar cambios</button></div>
   <div id="state"></div>
-  <div class="row"><label>Fondo: <select id="bg"><option value="sat">Satélite</option><option value="osm">Calles (OpenStreetMap)</option><option value="none">Solo dibujo</option></select></label>
+  <div class="row"><label>Fondo: <select id="bg"><option value="sat">Satélite</option><option value="osm">Calles (OpenStreetMap)</option><option value="none">Solo dibujo</option></select></label><label>Detalle del satélite: <select id="maxsat"><option value="17">Normal</option><option value="18">Alto</option><option value="19">Máximo</option></select></label>
   <label class="chk"><input type="checkbox" id="showB" checked> edificios</label></div>
   <input type="text" id="q" placeholder="Buscar un lugar por nombre…" aria-label="Buscar un lugar">
   <div id="sel" hidden>
@@ -109,7 +109,7 @@ const lng2x = (lng, z) => Math.floor(((lng + 180) / 360) * 2 ** z);
 const lat2y = (lat, z) => { const r = (lat * Math.PI) / 180; return Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z); };
 function drawTiles() {
   if (bg === 'none' || !meta) return;
-  let z = Math.max(12, Math.min(bg === 'sat' ? 19 : 19, Math.round(Math.log2(129500 * view.s))));
+  let z = Math.max(12, Math.min(bg === 'sat' ? maxSat : 19, Math.round(Math.log2(129500 * view.s))));
   const a = toLngLat(...Object.values(toM(0, 0))), b = toLngLat(...Object.values(toM(W, H)));
   let x0, x1, y0, y1;
   for (;;) { x0 = lng2x(a.lng, z); x1 = lng2x(b.lng, z); y0 = lat2y(a.lat, z); y1 = lat2y(b.lat, z); if ((x1 - x0 + 1) * (y1 - y0 + 1) <= 70 || z <= 10) break; z--; }
@@ -181,6 +181,9 @@ cv.addEventListener('wheel', (e) => { e.preventDefault(); const [px, py] = pos(e
 $('#zin').onclick = () => zoom(1.3); $('#zout').onclick = () => zoom(1 / 1.3);
 addEventListener('resize', resize);
 $('#q').oninput = (e) => { filtro = e.target.value; renderList(); };
+let maxSat = 17; try { maxSat = +localStorage.getItem('guia.maxsat') || 17; } catch {}
+$('#maxsat').value = String(maxSat);
+$('#maxsat').onchange = (e) => { maxSat = +e.target.value; try { localStorage.setItem('guia.maxsat', String(maxSat)); } catch {} tiles.clear(); draw(); };
 $('#bg').onchange = (e) => { bg = e.target.value; $('#credit').textContent = CREDIT[bg]; draw(); };
 $('#showB').onchange = draw;
 $('#list').onclick = (e) => { const li = e.target.closest('[data-id]'); if (!li) return; sel = li.dataset.id; centrar(); renderList(); };

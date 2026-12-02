@@ -1,12 +1,13 @@
 {
   "name": "guia-sarmiento",
-  "version": "1.33.1",
+  "version": "1.41.0",
   "private": true,
   "type": "module",
   "description": "Guía 3D interactiva de Capitán Sarmiento (sitio estático, Three.js).",
   "scripts": {
     "serve": "node tools/serve.mjs",
     "check": "node tools/check.mjs",
+    "publicar": "node tools/publicar.mjs",
     "osm": "node tools/fetch-osm.mjs",
     "demo": "node tools/generate-demo-data.mjs",
     "bump": "node tools/bump-version.mjs",
@@ -41,9 +42,12 @@
     "historia": "node tools/historia.mjs",
     "estadisticas": "node tools/estadisticas.mjs",
     "oficios": "node tools/oficios.mjs",
+    "transporte": "node tools/transporte.mjs",
     "salud": "node tools/salud.mjs",
     "rural": "node tools/rural.mjs",
     "colores": "node tools/colores.mjs",
+    "casas": "node tools/casas.mjs",
+    "casas-manual": "node tools/casas-manual.mjs",
     "reubicar": "node tools/reubicar.mjs",
     "revisar": "node tools/serve.mjs"
   },

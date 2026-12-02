@@ -1,9 +1,9 @@
-Salud de la guía · 2026-11-26 · 152 lugares
+Salud de la guía · 2026-12-01 · 142 lugares
 
 🕒 Con horario:   3 (2%)
 📞 Con contacto:  6 (4%)
-📍 Con dirección: 103 (68%)
-🗺️ Ubicados en el mapa: 152 (100%)
+📍 Con dirección: 97 (68%)
+🗺️ Ubicados en el mapa: 142 (100%)
 💬 Opiniones publicadas: 0
 💊 Farmacia de turno de hoy: NO está cargada (npm run turnos)
 🥾 Recorridos: 8 · todos bien
@@ -17,7 +17,6 @@ Cargá primero estos (comercios importantes a los que les falta horario o contac
   · La Esquina — falta horario
   · Escuela Normal Superior Domingo Fidel Sarmiento — falta horario
   · Escuela Primaria N° 1 Domingo Faustino Sarmiento — falta horario — falta teléfono
-  · Remis Primero — falta horario — falta teléfono
   · Centro de Educación de Adultos 701 — falta horario — falta teléfono
   · Bomberos Voluntarios de Capitan Sarmiento — falta horario
   · Hospital Municipal "San Carlos" — falta horario — falta teléfono
@@ -26,5 +25,6 @@ Cargá primero estos (comercios importantes a los que les falta horario o contac
   · Jardín De Infantes Nº906 — falta horario — falta teléfono
   · Jardín De Infantes Nº 903 Martha Salotti — falta horario — falta teléfono
   · Escuela De Educación Primaria Nº 4 Juan Bautista Alberdi — falta horario — falta teléfono
+  · Escuela De Educación Primaria Nº5 Bernardino Rivadavia — falta horario — falta teléfono
 
 Para completar datos: npm run datos
