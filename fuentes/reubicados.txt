@@ -63,3 +63,16 @@ extra-posada-chambery | -34.166831, -59.789478 | Posada Chambery
 extra-la-mancha-verde-hotel | -34.166083, -59.789371 | La Mancha Verde Hotel
 extra-ibis-supermercado | -34.164849, -59.787686 | Ibis Supermercado
 extra-granja-tres-arroyos-s-a-planta-cahuane | -34.162921, -59.772269 | Granja Tres Arroyos S.A. — Planta Cahuane
+extra-mu-coop-supermercado | -34.171325, -59.791671 | Mu-coop Supermercado
+extra-laboratorio-de-analisis-clinicos-tambutti | -34.170906, -59.791507 | Laboratorio de Análisis Clínicos Tambutti
+extra-club-atletico-independiente | -34.170419, -59.791457 | Club Atlético Independiente
+extra-casa-de-la-cultura-ex-cine-espanol | -34.172573, -59.792347 | Casa de la Cultura (ex Cine Español)
+extra-el-granero-cafe-bar | -34.172881, -59.792324 | El Granero Café Bar
+extra-laboratorio-de-analisis-clinicos-garcia | -34.171848, -59.791890 | Laboratorio de Análisis Clínicos García
+osm-n4213289215 | -34.171690, -59.792964 | Parroquia Nuestra Señora de Pilar
+extra-prado-espanol | -34.171233, -59.790582 | Prado Español
+extra-maxikiosco-ivan-pago-facil-western-union | -34.172697, -59.793761 | Maxikiosco Iván — Pago Fácil — Western Union
+extra-club-los-14 | -34.173224, -59.793966 | Club Los 14
+osm-n5757465698 | -34.173269, -59.795411 | Escuela De Educación Primaria Nº5 Bernardino Rivadavia
+extra-el-arrabal-pizza | -34.173489, -59.795798 | El Arrabal Pizza
+extra-centro-de-jubilados-y-pensionados | -34.173677, -59.795212 | Centro de Jubilados y Pensionados

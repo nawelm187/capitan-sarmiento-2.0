@@ -12,3 +12,6 @@ osm-n5973698085 | Dia
 extra-farmacia-lagorio | Farmacia Lagorio
 extra-lavadero-capitan-sarmiento-rafael-alvarez | Lavadero Capitán Sarmiento — Rafael Álvarez
 extra-la-mancha-verde-hotel | La Mancha Verde Hotel
+osm-w393010068 | Camping y Balneario Municipal Capitán Sarmiento
+extra-camara-de-industria-comercio-bienes-raices-y-afines | Cámara de Industria, Comercio, Bienes Raíces y Afines
+extra-casa-aldo-langioni | Casa Aldo Langioni

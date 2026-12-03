@@ -251,8 +251,8 @@
     "name": "Parroquia Nuestra Señora de Pilar",
     "category": "ver",
     "icon": "iglesia",
-    "lat": -34.171764,
-    "lng": -59.792596,
+    "lat": -34.17169,
+    "lng": -59.792964,
     "address": "Vicente López y Planes y Centenario",
     "hours": "",
     "phone": "",
@@ -264,7 +264,8 @@
     "localTip": "",
     "source": "OpenStreetMap (revisar y completar)",
     "updated": "2026-10-27",
-    "roofH": 8
+    "roofH": 8,
+    "fijo": true
   },
   {
     "id": "osm-n4213290589",
@@ -393,8 +394,8 @@
     "name": "Escuela De Educación Primaria Nº5 Bernardino Rivadavia",
     "category": "servicios",
     "icon": "escuela",
-    "lat": -34.173195,
-    "lng": -59.795315,
+    "lat": -34.173269,
+    "lng": -59.795411,
     "address": "Alsina 312",
     "hours": "",
     "phone": "",
@@ -406,7 +407,8 @@
     "localTip": "",
     "source": "OpenStreetMap (revisar y completar)",
     "updated": "2026-10-27",
-    "roofH": 7
+    "roofH": 7,
+    "fijo": true
   },
   {
     "id": "osm-n5757465699",
@@ -1086,8 +1088,8 @@
     "name": "Laboratorio de Análisis Clínicos García",
     "category": "salud",
     "icon": "clinica",
-    "lat": -34.171696,
-    "lng": -59.791891,
+    "lat": -34.171848,
+    "lng": -59.79189,
     "address": "Av. Mitre 434",
     "hours": "",
     "phone": "",
@@ -1099,7 +1101,8 @@
     "localTip": "",
     "source": "Cargado a mano",
     "updated": "2026-11-14",
-    "roofH": 7
+    "roofH": 7,
+    "fijo": true
   },
   {
     "id": "extra-policlinica-s-t-i-a-capitan-sarmiento",
@@ -1373,8 +1376,8 @@
     "name": "Mu-coop Supermercado",
     "category": "compras",
     "icon": "supermercado",
-    "lat": -34.171089,
-    "lng": -59.791635,
+    "lat": -34.171325,
+    "lng": -59.791671,
     "address": "Bv. Mitre 500",
     "hours": "",
     "phone": "",
@@ -1386,7 +1389,8 @@
     "localTip": "",
     "source": "Cargado a mano",
     "updated": "2026-11-14",
-    "roofH": 9
+    "roofH": 9,
+    "fijo": true
   },
   {
     "id": "extra-super-campeones",
@@ -1476,8 +1480,8 @@
     "name": "Maxikiosco Iván — Pago Fácil — Western Union",
     "category": "compras",
     "icon": "kiosco",
-    "lat": -34.172558,
-    "lng": -59.793706,
+    "lat": -34.172697,
+    "lng": -59.793761,
     "address": "Mármol, altura sin publicar",
     "hours": "",
     "phone": "",
@@ -1489,7 +1493,8 @@
     "localTip": "",
     "source": "Cargado a mano",
     "updated": "2026-11-14",
-    "roofH": 5
+    "roofH": 5,
+    "fijo": true
   },
   {
     "id": "extra-g-congelados",
@@ -1572,26 +1577,6 @@
     "source": "Cargado a mano",
     "updated": "2026-11-14",
     "roofH": 5
-  },
-  {
-    "id": "extra-casa-aldo-langioni",
-    "name": "Casa Aldo Langioni",
-    "category": "compras",
-    "icon": "muebleria",
-    "lat": -34.173441,
-    "lng": -59.794817,
-    "address": "Av. Rivadavia 653",
-    "hours": "",
-    "phone": "",
-    "web": "",
-    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=-34.173575,-59.794858",
-    "reviewsUrl": "",
-    "photo": "",
-    "description": "Mueblería. Falta sumar la descripción.",
-    "localTip": "",
-    "source": "Cargado a mano",
-    "updated": "2026-11-14",
-    "roofH": 8
   },
   {
     "id": "extra-araceli-neumaticos",
@@ -1722,8 +1707,8 @@
     "name": "El Granero Café Bar",
     "category": "comer",
     "icon": "cafe",
-    "lat": -34.172553,
-    "lng": -59.792452,
+    "lat": -34.172881,
+    "lng": -59.792324,
     "address": "",
     "hours": "",
     "phone": "",
@@ -1735,7 +1720,8 @@
     "localTip": "",
     "source": "Cargado a mano",
     "updated": "2026-11-14",
-    "roofH": 8
+    "roofH": 8,
+    "fijo": true
   },
   {
     "id": "extra-la-posta-de-capitan-sarmiento",
@@ -1803,8 +1789,8 @@
     "name": "El Arrabal Pizza",
     "category": "comer",
     "icon": "pizzeria",
-    "lat": -34.173266,
-    "lng": -59.795641,
+    "lat": -34.173489,
+    "lng": -59.795798,
     "address": "Av. Rivadavia 561",
     "hours": "",
     "phone": "",
@@ -1816,7 +1802,8 @@
     "localTip": "",
     "source": "Cargado a mano",
     "updated": "2026-11-14",
-    "roofH": 8
+    "roofH": 8,
+    "fijo": true
   },
   {
     "id": "extra-morfi",
@@ -1988,8 +1975,8 @@
     "name": "Club Atlético Independiente",
     "category": "ver",
     "icon": "club",
-    "lat": -34.170532,
-    "lng": -59.791866,
+    "lat": -34.170419,
+    "lng": -59.791457,
     "address": "Av. Mitre 560",
     "hours": "",
     "phone": "",
@@ -2001,15 +1988,16 @@
     "localTip": "",
     "source": "Cargado a mano",
     "updated": "2026-11-14",
-    "roofH": 14
+    "roofH": 14,
+    "fijo": true
   },
   {
     "id": "extra-club-los-14",
     "name": "Club Los 14",
     "category": "ver",
     "icon": "club",
-    "lat": -34.173139,
-    "lng": -59.793943,
+    "lat": -34.173224,
+    "lng": -59.793966,
     "address": "Centenario",
     "hours": "",
     "phone": "",
@@ -2021,7 +2009,8 @@
     "localTip": "",
     "source": "Cargado a mano",
     "updated": "2026-11-14",
-    "roofH": 9
+    "roofH": 9,
+    "fijo": true
   },
   {
     "id": "extra-monumento-y-museo-a-la-bandera-bonaerense",
@@ -2049,8 +2038,8 @@
     "name": "Prado Español",
     "category": "ver",
     "icon": "cultura",
-    "lat": -34.171256,
-    "lng": -59.79095,
+    "lat": -34.171233,
+    "lng": -59.790582,
     "address": "",
     "hours": "",
     "phone": "",
@@ -2062,7 +2051,8 @@
     "localTip": "",
     "source": "Cargado a mano",
     "updated": "2026-11-14",
-    "roofH": 11
+    "roofH": 11,
+    "fijo": true
   },
   {
     "id": "osm-n3962637527",
@@ -2144,25 +2134,6 @@
     "source": "OpenStreetMap (revisar y completar)",
     "updated": "2026-11-20",
     "roofH": 7
-  },
-  {
-    "id": "osm-w393010068",
-    "name": "Camping y Balneario Municipal Capitán Sarmiento",
-    "category": "dormir",
-    "icon": "camping",
-    "lat": -34.144469,
-    "lng": -59.844025,
-    "address": "Predio recreativo sobre RN 8",
-    "hours": "",
-    "phone": "",
-    "web": "http://www.campingcapsarmiento.com.ar",
-    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=-34.144469,-59.844025",
-    "reviewsUrl": "",
-    "photo": "",
-    "description": "Camping. Ficha creada a partir de OpenStreetMap: falta sumar la historia y los detalles.",
-    "localTip": "",
-    "source": "OpenStreetMap (revisar y completar)",
-    "updated": "2026-11-20"
   },
   {
     "id": "osm-w393079541",
@@ -2269,8 +2240,8 @@
     "name": "Casa de la Cultura (ex Cine Español)",
     "category": "ver",
     "icon": "cultura",
-    "lat": -34.172001,
-    "lng": -59.792197,
+    "lat": -34.172573,
+    "lng": -59.792347,
     "address": "",
     "hours": "",
     "phone": "",
@@ -2282,7 +2253,8 @@
     "localTip": "",
     "source": "Cargado a mano",
     "updated": "2026-11-20",
-    "roofH": 7
+    "roofH": 7,
+    "fijo": true
   },
   {
     "id": "extra-las-casitas-de-blanca-nieves",
@@ -2304,26 +2276,6 @@
     "updated": "2026-11-20",
     "roofH": 13,
     "fijo": true
-  },
-  {
-    "id": "extra-camara-de-industria-comercio-bienes-raices-y-afines",
-    "name": "Cámara de Industria, Comercio, Bienes Raíces y Afines",
-    "category": "servicios",
-    "icon": "estudio",
-    "lat": -34.173137,
-    "lng": -59.792102,
-    "address": "José Mármol 803",
-    "hours": "",
-    "phone": "",
-    "web": "",
-    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=-34.173137,-59.792102",
-    "reviewsUrl": "",
-    "photo": "",
-    "description": "Estudio / oficina. Falta sumar la descripción.",
-    "localTip": "",
-    "source": "Cargado a mano",
-    "updated": "2026-11-20",
-    "roofH": 8
   },
   {
     "id": "extra-radio-fm-universo-97-3-mhz",
@@ -2350,8 +2302,8 @@
     "name": "Centro de Jubilados y Pensionados",
     "category": "servicios",
     "icon": "servicio",
-    "lat": -34.173585,
-    "lng": -59.795636,
+    "lat": -34.173677,
+    "lng": -59.795212,
     "address": "Av. Rivadavia 593",
     "hours": "",
     "phone": "",
@@ -2363,7 +2315,8 @@
     "localTip": "",
     "source": "Cargado a mano",
     "updated": "2026-11-20",
-    "roofH": 8
+    "roofH": 8,
+    "fijo": true
   },
   {
     "id": "extra-transporte-bailo-hnos",
@@ -2583,8 +2536,8 @@
     "name": "Laboratorio de Análisis Clínicos Tambutti",
     "category": "salud",
     "icon": "clinica",
-    "lat": -34.171011,
-    "lng": -59.791545,
+    "lat": -34.170906,
+    "lng": -59.791507,
     "address": "Mitre 532",
     "hours": "",
     "phone": "",
@@ -2596,7 +2549,8 @@
     "localTip": "",
     "source": "Cargado a mano",
     "updated": "2026-11-21",
-    "roofH": 9
+    "roofH": 9,
+    "fijo": true
   },
   {
     "id": "extra-estacion-ferroviaria-la-luisa",
