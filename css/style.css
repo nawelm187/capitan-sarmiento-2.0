@@ -654,3 +654,44 @@ html.quiosco .fab--sos { display: inline-flex !important; }
 .ic--droplet,.ic--rain{color:#2f7fd1}
 .ic--flame{color:#e4572e}
 .fab .ic,.btn .ic,.sos-btn .ic{width:1.25em;height:1.25em}
+
+/* ---- Celular: botones flotantes en una fila arriba, panel más compacto (1.41.1) ---- */
+.fab { display: inline-flex; align-items: center; justify-content: center; gap: .4em; line-height: 1; }
+.fab--compass { display: grid; }
+.fab[hidden] { display: none; }
+.fab-stack { justify-items: end; }
+@media (max-width: 819px) {
+  .fab-stack { left: 8px; right: 8px; top: calc(8px + var(--safe-t)); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
+  .fab { width: 38px; height: 38px; font-size: 13px; }
+  .fab--text { width: auto; padding: 0 12px; font-size: 13px; }
+  .fab--weather { display: none; }
+  .fab-row { display: contents; }
+  .zoom-stack { display: none; }
+  .panel { max-height: 62vh; }
+  .panel__head { padding: 10px 14px 8px; }
+  .panel__title { font-size: 24px; margin: 0 0 2px; }
+  .panel__top .panel__over { font-size: 10px; letter-spacing: .14em; }
+  .panel__top { gap: 6px; }
+  .panel__close { min-height: 38px; padding: 6px 12px; font-size: 14px; }
+  .panel__lang { min-height: 32px; }
+  .panel__clima { display: inline-block; margin: 2px 0 0; font-size: 12.5px; padding: 3px 10px; }
+  .panel__temp { font-size: 12.5px; margin: 4px 0 0; }
+  .avisos { padding: 6px 10px 0; }
+  .avisos__res summary { padding: 6px 10px; font-size: 13px; }
+  .tab { padding: 8px 10px; font-size: 13.5px; }
+  .panel__body { min-height: 160px; }
+  .notice { display: none; }
+}
+
+/* ---- Feriados ---- */
+.alerta--feriado{background:#e8f0fe;color:#0f2a5c;border-color:#4a7bd8}
+html.theme-dark .alerta--feriado{background:#14264a;color:#dbe7ff}
+#alerta-clima ~ #aviso-feriado{top:calc(env(safe-area-inset-top,0px) + 9.5rem)}
+.feriados__lista{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.feriados__lista li{display:grid;padding:8px 12px;border-radius:12px;background:var(--paper-2);border:1px solid var(--line);line-height:1.3}
+.feriados__lista li span{font-size:13px;opacity:.85}
+.feriados__lista li.es-hoy{border-color:#4a7bd8;background:rgba(74,123,216,.14)}
+@media print{#aviso-feriado{display:none!important}}
+#aviso-evento ~ #aviso-feriado,#aviso-feriado ~ #aviso-evento{top:calc(env(safe-area-inset-top,0px) + 9.5rem)}
+#alerta-clima ~ #aviso-evento ~ #aviso-feriado,#alerta-clima ~ #aviso-feriado ~ #aviso-evento,#aviso-evento ~ #alerta-clima ~ #aviso-feriado{top:calc(env(safe-area-inset-top,0px) + 17rem)}
+@media (max-width:819px){.alerta-clima{top:calc(env(safe-area-inset-top,0px) + 5.5rem)}}
