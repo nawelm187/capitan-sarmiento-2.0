@@ -34,6 +34,7 @@ import { escuchar, soportadoEscuchar } from './escuchar.js';
 import { interpretar } from './comandos.js';
 import { comandoTour, AYUDA_MANOS } from './manoslibres.js';
 import { cuentaRegresiva, urlGoogleCalendar, ics } from './calendario.js';
+import { cargarFeriados, estadoFeriados, esPuente, tipoTexto } from './feriados.js';
 import { TIPOS as TIPOS_ERROR, mensajeError } from './reporte.js';
 import { describirLlegada } from './llegando.js';
 import { ordenarHistoria, fotoHistoriaOk } from './historia.js';
@@ -175,6 +176,33 @@ ${hasBarrios ? '<button class="fab fab--text" id="btn-barrios" type="button" ari
     root.appendChild(el);
   }
   setTimeout(recordatorioEvento, 2500);
+
+  // ---------- Feriados: aviso el día del feriado (y el día antes), y lista en «Hoy» ----------
+  let feriados = [];
+  function avisoFeriado() {
+    const { hoy, manana } = estadoFeriados(feriados, hoyISO);
+    const f = hoy || manana;
+    if (!f || root.querySelector('#aviso-feriado')) return;
+    const clave = `${f.fecha}|${f.nombre}`;
+    let vistos = [];
+    try { vistos = JSON.parse(localStorage.getItem('guia.feriados.vistos') || '[]'); } catch { /* nada */ }
+    if (vistos.includes(clave + (hoy ? '|hoy' : '|man'))) return;
+    const cuando = hoy ? 'Hoy es feriado' : esPuente(f) ? 'Mañana es día no laborable' : 'Mañana es feriado';
+    const el = document.createElement('aside');
+    el.id = 'aviso-feriado';
+    el.className = 'alerta-clima alerta--feriado';
+    el.setAttribute('role', 'status');
+    el.innerHTML = `<span class="alerta-clima__ico" aria-hidden="true">🎉</span><div class="alerta-clima__txt"><b>${esc(cuando)}: ${esc(f.nombre)}</b><small>${esc(tipoTexto(f.tipo))}. Los horarios de comercios y servicios pueden cambiar: conviene llamar antes.</small><span class="alerta-clima__btns"><button type="button" class="btn" data-fer="ver">Ver feriados</button><button type="button" class="btn btn--primary" data-fer="ok">Entendido</button></span></div>`;
+    el.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-fer]')?.dataset.fer;
+      if (!b) return;
+      try { localStorage.setItem('guia.feriados.vistos', JSON.stringify([...vistos, clave + (hoy ? '|hoy' : '|man')].slice(-30))); } catch { /* nada */ }
+      el.remove();
+      if (b === 'ver') { state.tab = 'hoy'; state.placeId = null; state.tourId = null; showPanel(true); render(); }
+    });
+    root.appendChild(el);
+  }
+  cargarFeriados([+hoyISO.slice(0, 4), +hoyISO.slice(0, 4) + 1]).then((l) => { feriados = l; avisoFeriado(); if (state.tab === 'hoy') render(); }).catch(() => {});
 
   // ---------- Modo fácil por link (?facil=1) ----------
   if (new URLSearchParams(location.search).has('facil')) {
@@ -575,7 +603,10 @@ ${hasBarrios ? '<button class="fab fab--text" id="btn-barrios" type="button" ari
     const abHtml = abiertos.length
       ? `<h3 class="agenda__h">🟢 Abierto ahora</h3><ul class="list">${abiertos.map(placeItem).join('')}</ul>`
       : '<h3 class="agenda__h">🟢 Abierto ahora</h3><p class="empty">Todavía no hay horarios cargados, o no hay nada abierto en este momento.</p>';
+    const fer = estadoFeriados(feriados, hoyISO, 4).proximos;
+    const feriadosHtml = fer.length ? `<section class="feriados" aria-label="Próximos feriados"><h3 class="agenda__h">🎉 Próximos feriados</h3><ul class="feriados__lista">${fer.map((f) => `<li${f.fecha === hoyISO ? ' class="es-hoy"' : ''}><b>${esc(fechaLarga(f.fecha))}${f.fecha === hoyISO ? ' · hoy' : ''}</b><span>${esc(f.nombre)}${esPuente(f) ? ' · día no laborable' : ''}</span></li>`).join('')}</ul></section>` : '';
     return `${renderTurno()}${(() => { const m = renderMicroStrip(); return m ? `<section class="strip" aria-label="Micros">${m}</section>` : ''; })()}
+      ${feriadosHtml}
       ${renderClima()}
       <p class="near-row quick"><button class="btn" type="button" data-open="utiles">☎ Teléfonos útiles</button> <button class="btn" type="button" data-open="micros">🚌 Micros</button> <button class="btn" type="button" data-open="finde">🧳 Fin de semana en ${esc(meta.town)}</button> <button class="btn" type="button" data-open="llegando">📍 Estoy llegando</button> <button class="btn" type="button" data-open="historia">📜 Línea del tiempo</button>${oficios.length ? ' <button class="btn" type="button" data-open="oficios">🛠️ Oficios y servicios</button>' : ''}${(rural.caminos || []).length ? ' <button class="btn" type="button" data-open="caminos">🛣️ Caminos rurales</button>' : ''}${(rural.semanal || []).length ? ' <button class="btn" type="button" data-open="semana">📅 Actividades de la semana</button>' : ''} <button class="btn" type="button" data-open="pesca">🎣 Pesca del día</button>${places.some((x) => x.icon === 'estacionamiento' || x.icon === 'bano') ? ' <button class="btn" type="button" data-open="servicios">🅿️ Estacionamiento y baños</button>' : ''}</p>
       ${(() => { const h = actividadesDelDia(rural.semanal || []); return h.length ? `<h3 class="agenda__h">📅 Hoy hay…</h3><ul class="agenda">${h.map((a) => `<li class="agenda__item"><span class="agenda__when">${esc(a.hora || '')}${a.hora && /^\d{1,2}$/.test(a.hora) ? ' h' : ''}</span> <b>${esc(a.titulo)}</b>${a.lugar ? `<small>${esc(a.lugar)}</small>` : ''}${a.nota ? `<p>${esc(a.nota)}</p>` : ''}</li>`).join('')}</ul>` : ''; })()}

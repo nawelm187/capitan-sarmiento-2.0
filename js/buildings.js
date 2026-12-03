@@ -108,6 +108,14 @@ export class ChunkedBuildings {
     const wReal = hex(opts.wallColor), rReal = hex(opts.roofColor);
     const wall = wReal ? wReal : { r: Math.min(1, wall0.r * jit), g: Math.min(1, wall0.g * jit), b: Math.min(1, wall0.b * jit) };
     const roofJ = 0.9 + r4 * 0.16;
+    // Colores de techo sacados de la foto satelital: se bajan de brillo (si no, los techos claros quedan blancos) y se mezclan un poco con la paleta.
+    if (rReal) {
+      const mix = 0.3;
+      rReal.r = rReal.r * (1 - mix) + roof0.r * mix; rReal.g = rReal.g * (1 - mix) + roof0.g * mix; rReal.b = rReal.b * (1 - mix) + roof0.b * mix;
+      const lum = 0.3 * rReal.r + 0.59 * rReal.g + 0.11 * rReal.b;
+      const tope = 0.42;
+      if (lum > tope) { const k = tope / lum; rReal.r *= k; rReal.g *= k; rReal.b *= k; }
+    }
     const roof = rReal ? { r: Math.min(1, rReal.r * (0.97 + r4 * 0.06)), g: Math.min(1, rReal.g * (0.97 + r4 * 0.06)), b: Math.min(1, rReal.b * (0.97 + r4 * 0.06)) } : { r: Math.min(1, roof0.r * roofJ), g: Math.min(1, roof0.g * roofJ), b: Math.min(1, roof0.b * roofJ) };
 
     const key = `${Math.floor((outer[0].x + this.half) / this.cell)},${Math.floor((outer[0].z + this.half) / this.cell)}`;
