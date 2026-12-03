@@ -78,6 +78,9 @@ async function colorTecho(ring) {
   let [r, g, b] = [med(0), med(1), med(2)];
   const l = 0.3 * r + 0.59 * g + 0.11 * b;
   [r, g, b] = [r, g, b].map((v) => l + (v - l) * 1.18).map((v) => (v - 128) * 1.06 + 128);
+  // Techos claros (chapa, cemento) salen casi blancos: se bajan de brillo para que no queden «quemados» en el mapa.
+  const l2 = 0.3 * r + 0.59 * g + 0.11 * b;
+  if (l2 > 150) { const k = 150 / l2; [r, g, b] = [r * k, g * k, b * k]; }
   return hex(r, g, b);
 }
 

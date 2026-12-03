@@ -60,6 +60,7 @@
     <button data-m="libre">⬠ Casa de forma libre<br><small>toques en cada esquina</small></button>
     <button data-m="unir">🔗 Unir casas<br><small>tocá las partes de UNA misma casa</small></button>
     <button data-m="borrar">🗑 Borrar una casa<br><small>toque sobre la casa</small></button>
+    <button data-m="zona">🗑 Borrar muchas<br><small>encerrá una zona con toques</small></button>
   </div>
   <p class="ayuda" id="ayuda"></p>
   <div class="row"><label>Frente (m) <input type="number" id="frente" value="10" min="3" max="60" step="0.5" style="width:70px"></label><label>Fondo (m) <input type="number" id="fondo" value="12" min="3" max="60" step="0.5" style="width:70px"></label></div>
@@ -100,6 +101,7 @@ const AYUDA = {
   rect: 'Tocá una esquina, tocá la otra esquina del MISMO lado (el frente), y por último tocá hacia dónde se extiende la casa (el fondo). Esc cancela.',
   libre: 'Tocá cada esquina de la casa. Para terminar, tocá la primera esquina de nuevo (o Enter). Retroceso borra la última esquina. Esc cancela.',
   unir: 'Tocá cada parte de la misma casa (se marcan en celeste). Después apretá «Unir en una sola casa». Si queda mal, «Deshacer último».',
+  zona: 'Tocá varias veces alrededor de las casas que NO existen, como si dibujaras el borde de la zona. Para cerrar, tocá el primer punto otra vez (o Enter). Se marcan en rojo TODAS las casas cuyo centro quedó adentro (menos los edificios importantes). Las que quieras salvar, tocalas con «Borrar una casa». Retroceso borra el último punto, Esc cancela.',
   borrar: 'Tocá una casa para marcarla en rojo (se va a borrar al guardar). Tocala de nuevo para dejarla. Los edificios importantes no se pueden borrar acá.',
 };
 function cambios() { return nuevos.length + borrar.size + quitar.size; }
@@ -188,10 +190,10 @@ function draw() {
   if (tmp.length) {
     let pts = tmp;
     if (modo === 'rect' && tmp.length === 2 && mouse) pts = rectDe(tmp[0], tmp[1], mouse);
-    ctx.strokeStyle = '#ffeb3b'; ctx.lineWidth = 2.5; ctx.fillStyle = 'rgba(255,235,59,.25)';
+    ctx.strokeStyle = modo === 'zona' ? '#ff3b30' : '#ffeb3b'; ctx.lineWidth = 2.5; ctx.fillStyle = modo === 'zona' ? 'rgba(255,59,48,.18)' : 'rgba(255,235,59,.25)';
     ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = toPx(p.x, p.z); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-    if (modo === 'libre' && mouse) { const [mx, my] = toPx(mouse.x, mouse.z); ctx.lineTo(mx, my); }
-    if (pts.length > 2 && modo === 'rect') { ctx.closePath(); ctx.fill(); }
+    if ((modo === 'libre' || modo === 'zona') && mouse) { const [mx, my] = toPx(mouse.x, mouse.z); ctx.lineTo(mx, my); }
+    if (pts.length > 2 && (modo === 'rect' || modo === 'zona')) { ctx.closePath(); ctx.fill(); }
     ctx.stroke();
     for (const p of tmp) { const [x, y] = toPx(p.x, p.z); ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fillStyle = '#ffeb3b'; ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.stroke(); }
   }
@@ -265,6 +267,9 @@ function tocar(m0, px, py) {
   } else if (modo === 'libre') {
     if (tmp.length >= 3) { const [fx, fy] = toPx(tmp[0].x, tmp[0].z); if (Math.hypot(fx - px, fy - py) < 14) return cerrar(); }
     tmp.push(imantar(m));
+  } else if (modo === 'zona') {
+    if (tmp.length >= 3) { const [fx, fy] = toPx(tmp[0].x, tmp[0].z); if (Math.hypot(fx - px, fy - py) < 14) return cerrarZona(); }
+    tmp.push(m);
   } else if (modo === 'borrar') {
     let idx = -1;
     for (let i = blds.length - 1; i >= 0; i--) if (adentro(m.x, m.z, blds[i].pts)) { idx = i; break; }
@@ -276,6 +281,27 @@ function tocar(m0, px, py) {
     else { const ll = toLngLat(m.x, m.z); borrar.set(idx, [ll.lng, ll.lat]); pila.push({ t: 'borrar', i: idx }); }
   }
   ui(); draw();
+}
+// Un punto seguro DENTRO de la casa (el centro puede caer afuera en casas con forma de L).
+function puntoDentro(b) {
+  if (adentro(b.x, b.z, b.pts)) return { x: b.x, z: b.z };
+  for (const f of [0.5, 0.3, 0.15, 0.7]) for (const p of b.pts) { const q = { x: b.x + (p.x - b.x) * f, z: b.z + (p.z - b.z) * f }; if (adentro(q.x, q.z, b.pts)) return q; }
+  return { x: b.pts[0].x, z: b.pts[0].z };
+}
+function cerrarZona() {
+  const zona = tmp; tmp = [];
+  if (zona.length < 3) { ui(); draw(); return; }
+  const marcadas = []; let saltadas = 0;
+  blds.forEach((b, i) => {
+    if (!adentro(b.x, b.z, zona)) return;
+    if (b.special) { saltadas++; return; }
+    if (b.mid) { if (!quitar.has(b.mid)) { quitar.add(b.mid); marcadas.push({ id: b.mid }); } }
+    else if (!borrar.has(i)) { const q = puntoDentro(b); const ll = toLngLat(q.x, q.z); borrar.set(i, [ll.lng, ll.lat]); marcadas.push({ i }); }
+  });
+  if (marcadas.length) pila.push({ t: 'zona', marcadas });
+  $('#hint').textContent = `Se marcaron ${marcadas.length} casa(s) en rojo${saltadas ? ` (y se respetaron ${saltadas} edificio(s) importante(s))` : ''}. Para salvar alguna, tocala en «Borrar una casa». Después apretá «Guardar cambios».`;
+  ui(); draw();
+  $('#hint').textContent = `Se marcaron ${marcadas.length} casa(s) en rojo${saltadas ? ` (y se respetaron ${saltadas} edificio(s) importante(s))` : ''}. Para salvar alguna, tocala en «Borrar una casa». Después apretá «Guardar cambios».`;
 }
 function cerrar() { if (tmp.length >= 3) nuevaCasa(tmp, false); tmp = []; ui(); draw(); }
 let drag = null, movido = false;
@@ -328,6 +354,7 @@ addEventListener('resize', resize);
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { tmp = []; ui(); draw(); }
   else if (e.key === 'Enter' && modo === 'libre') cerrar();
+  else if (e.key === 'Enter' && modo === 'zona') cerrarZona();
   else if ((e.key === 'Delete' || e.key === 'Supr') && sel >= 0) quitarSel();
   else if (e.key === 'Backspace' && tmp.length) { tmp.pop(); ui(); draw(); e.preventDefault(); }
 });
@@ -359,6 +386,7 @@ $('#bg').onchange = (e) => { bg = e.target.value; $('#credit').textContent = CRE
 $('#undo').onclick = () => {
   if (tmp.length) { tmp.pop(); } else {
     const u = pila.pop(); if (!u) return;
+    if (u.t === 'zona') { for (const m of u.marcadas) { if (m.id) quitar.delete(m.id); else borrar.delete(m.i); } ui(); draw(); return; }
     if (u.t === 'unir') { restaurar(u.snap); elegir(-1); ui(); draw(); return; }
     if (u.t === 'nuevo') { nuevos.pop(); elegir(-1); } else if (u.t === 'conv') { nuevos.pop(); quitar.delete(u.id); elegir(-1); } else if (u.t === 'borrar') borrar.delete(u.i); else quitar.delete(u.id);
   }
