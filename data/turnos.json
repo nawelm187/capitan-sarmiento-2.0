@@ -1,22 +1,8 @@
 [
  {
-  "from": "2026-12-02",
-  "to": "2026-12-02",
-  "placeId": "osm-n5973696882",
-  "note": "de 8:30 a 8:30",
-  "web": true
- },
- {
-  "from": "2026-12-03",
-  "to": "2026-12-03",
-  "placeId": "extra-farmacia-folguera",
-  "note": "de 8:30 a 8:30",
-  "web": true
- },
- {
   "from": "2026-12-04",
   "to": "2026-12-04",
-  "placeId": "extra-farmacia-ruiz",
+  "placeId": "extra-farmacia-folguera",
   "note": "de 8:30 a 8:30",
   "web": true
  },
@@ -24,6 +10,13 @@
   "from": "2026-12-05",
   "to": "2026-12-05",
   "placeId": "extra-farmacia-folguera",
+  "note": "de 8:30 a 8:30",
+  "web": true
+ },
+ {
+  "from": "2026-12-06",
+  "to": "2026-12-06",
+  "placeId": "osm-n8909891877",
   "note": "de 8:30 a 8:30",
   "web": true
  }
