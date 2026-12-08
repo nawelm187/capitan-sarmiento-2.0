@@ -1,12 +1,5 @@
 [
  {
-  "from": "2026-12-07",
-  "to": "2026-12-07",
-  "placeId": "extra-farmacia-perez",
-  "note": "de 8:30 a 8:30",
-  "web": true
- },
- {
   "from": "2026-12-08",
   "to": "2026-12-08",
   "placeId": "osm-n5973696882",
@@ -24,6 +17,14 @@
   "from": "2026-12-10",
   "to": "2026-12-10",
   "placeId": "extra-farmacia-ruiz",
+  "note": "de 8:30 a 8:30",
+  "web": true
+ },
+ {
+  "from": "2026-12-11",
+  "to": "2026-12-11",
+  "name": "Farmacia Lagorio",
+  "address": "Av. Roque Sáenz Peña 598",
   "note": "de 8:30 a 8:30",
   "web": true
  }
