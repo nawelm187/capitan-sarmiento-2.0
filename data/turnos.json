@@ -2,7 +2,7 @@
  {
   "from": "2026-12-13",
   "to": "2026-12-13",
-  "placeId": "osm-n8909891877",
+  "placeId": "extra-farmacia-perez",
   "note": "de 8:30 a 8:30",
   "web": true
  },
@@ -17,6 +17,13 @@
   "from": "2026-12-15",
   "to": "2026-12-15",
   "placeId": "osm-n5973696882",
+  "note": "de 8:30 a 8:30",
+  "web": true
+ },
+ {
+  "from": "2026-12-16",
+  "to": "2026-12-16",
+  "placeId": "extra-farmacia-ruiz",
   "note": "de 8:30 a 8:30",
   "web": true
  }
