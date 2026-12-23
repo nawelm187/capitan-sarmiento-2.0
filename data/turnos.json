@@ -2,7 +2,7 @@
  {
   "from": "2026-12-23",
   "to": "2026-12-23",
-  "placeId": "extra-farmacia-ruiz",
+  "name": "Farmacia Lagorio",
   "note": "de 8:30 a 8:30",
   "web": true
  },
@@ -17,6 +17,13 @@
   "from": "2026-12-25",
   "to": "2026-12-25",
   "placeId": "extra-farmacia-perez",
+  "note": "de 8:30 a 8:30",
+  "web": true
+ },
+ {
+  "from": "2026-12-26",
+  "to": "2026-12-26",
+  "placeId": "osm-n5973696882",
   "note": "de 8:30 a 8:30",
   "web": true
  }
