@@ -1,12 +1,5 @@
 [
  {
-  "from": "2026-12-26",
-  "to": "2026-12-26",
-  "placeId": "osm-n5973696882",
-  "note": "de 8:30 a 8:30",
-  "web": true
- },
- {
   "from": "2026-12-27",
   "to": "2026-12-27",
   "placeId": "extra-farmacia-folguera",
@@ -25,6 +18,13 @@
   "to": "2026-12-29",
   "name": "Farmacia Lagorio",
   "address": "Av. Roque Sáenz Peña 598",
+  "note": "de 8:30 a 8:30",
+  "web": true
+ },
+ {
+  "from": "2026-12-30",
+  "to": "2026-12-30",
+  "placeId": "osm-n8909891877",
   "note": "de 8:30 a 8:30",
   "web": true
  }
