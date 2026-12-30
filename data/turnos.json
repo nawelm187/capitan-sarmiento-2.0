@@ -1,12 +1,5 @@
 [
  {
-  "from": "2026-12-29",
-  "to": "2026-12-29",
-  "name": "Farmacia Lagorio",
-  "note": "de 8:30 a 8:30",
-  "web": true
- },
- {
   "from": "2026-12-30",
   "to": "2026-12-30",
   "placeId": "osm-n8909891877",
